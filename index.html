@@ -2,4829 +2,702 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>聖誕大富翁 Kahoot 互動版 — 老師端 / 大螢幕 / 學生手機端</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>聖誕大富翁 · 嚴格分權版</title>
   <style>
-    :root { --cream:#fffdf7; --gold:#ffd166; --crimson:#ff6b6b; --pine:#2b6e56; }
-    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    :root {
+      --bg: #0c1d26;
+      --panel: #132c3a;
+      --panel-2: #1a3b4d;
+      --gold: #fbbf24;
+      --green: #10b981;
+      --red: #e11d48;
+      --blue: #2563eb;
+      --amber: #d97706;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
     body {
-      font-family:'Noto Sans TC','Fredoka',-apple-system,BlinkMacSystemFont,sans-serif;
-      background:
-        radial-gradient(circle at 14% 12%, rgba(255,209,102,0.20), transparent 36%),
-        radial-gradient(circle at 86% 18%, rgba(255,143,163,0.22), transparent 40%),
-        radial-gradient(circle at 50% 88%, rgba(168,230,207,0.20), transparent 52%),
-        linear-gradient(160deg,#111d27 0%,#19313d 52%,#232236 100%);
-      color:var(--cream); min-height:100vh; overflow-x:hidden; margin:0;
+      margin: 0;
+      font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif;
+      background: radial-gradient(circle at top, #173a4c, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
     }
-    #snow-layer { position:fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden; }
-    .snowflake { position:absolute; top:-24px; color:rgba(255,255,255,0.82); user-select:none; animation:snowfall linear infinite; }
-    @keyframes snowfall {
-      0% { transform:translate3d(0,-24px,0) rotate(0deg); opacity:0; }
-      12% { opacity:0.88; } 88% { opacity:0.82; }
-      100% { transform:translate3d(var(--drift,40px),105vh,0) rotate(360deg); opacity:0; }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: rgba(19, 44, 58, 0.92);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
     }
-    .fairy-lights { display:flex; justify-content:space-around; align-items:center; gap:6px; padding:5px 12px; border-radius:999px; background:rgba(255,253,247,0.08); border:1px solid rgba(255,224,130,0.28); }
-    .bulb { width:10px; height:13px; border-radius:50% 50% 45% 45%; animation:bulbTwinkle 1.8s ease-in-out infinite; }
-    .bulb:nth-child(4n+1){background:#ff758f;box-shadow:0 0 8px #ff758f;}
-    .bulb:nth-child(4n+2){background:#ffd166;box-shadow:0 0 8px #ffd166;animation-delay:.35s;}
-    .bulb:nth-child(4n+3){background:#80ed99;box-shadow:0 0 8px #80ed99;animation-delay:.7s;}
-    .bulb:nth-child(4n+4){background:#90e0ef;box-shadow:0 0 8px #90e0ef;animation-delay:1.05s;}
-    @keyframes bulbTwinkle { 0%,100%{opacity:.55;transform:scale(.92);} 50%{opacity:1;transform:scale(1.14);} }
-    .board-stage { width:100%; display:flex; align-items:center; justify-content:center; padding:.5rem .75rem .75rem; perspective:1350px; }
-    .board-3d-wrapper { width:min(92vw,640px); aspect-ratio:1/1; transform-style:preserve-3d; transition:transform .6s cubic-bezier(.22,1,.36,1); transform:rotateX(20deg) rotateZ(-2deg); }
-    .board-3d-wrapper.flat-view { transform:rotateX(0deg) rotateZ(0deg); }
-    .board-base { position:relative; width:100%; height:100%; border-radius:32px; background:linear-gradient(150deg,#2d735a 0%,#1d5240 55%,#143b2e 100%); border:4px solid #ffe599; box-shadow:0 10px 0 #0e2b21,0 18px 0 #081b15,0 32px 60px rgba(0,0,0,.55); padding:2.3%; transform-style:preserve-3d; }
-    .board-grid { position:relative; width:100%; height:100%; display:grid; grid-template-columns:repeat(6,1fr); grid-template-rows:repeat(6,1fr); gap:1.3%; transform-style:preserve-3d; }
-    .board-center { grid-column:2/6; grid-row:2/6; border-radius:24px; background:linear-gradient(160deg,rgba(31,74,62,.96),rgba(20,46,52,.97)); border:2.5px solid rgba(255,229,153,.58); display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:clamp(.5rem,1.8vw,1.25rem); text-align:center; z-index:2; position:relative; }
-    .tile-cell { position:relative; border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:4px 3px; user-select:none; border:2px solid rgba(255,253,247,.55); color:#1f2933; overflow:hidden; }
-    .tile-start{background:linear-gradient(155deg,#ff9aa2,#ff6b6b);color:#2b0d12;}
-    .tile-gift{background:linear-gradient(155deg,#b8f2e6,#74c69d);color:#0f3624;}
-    .tile-snowstorm{background:linear-gradient(155deg,#bde0fe,#8ecae6);color:#122c42;}
-    .tile-chance{background:linear-gradient(155deg,#ffe599,#ffc857);color:#3d2600;}
-    .tile-challenge{background:linear-gradient(155deg,#ffc6ff,#ff9ebb);color:#3d1124;}
-    .tile-milestone{background:linear-gradient(155deg,#ffd6a5,#f4a261);color:#3a1d06;}
-    .tile-icon{font-size:clamp(1.05rem,2.4vw,1.65rem);line-height:1.05;}
-    .tile-label{font-size:clamp(.58rem,1.15vw,.82rem);font-weight:800;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-    .tile-sub{font-size:clamp(.5rem,.9vw,.66rem);font-weight:700;opacity:.88;}
-    .tokens-layer{position:absolute;inset:0;pointer-events:none;z-index:10;}
-    .player-token{position:absolute;width:clamp(28px,4.6vw,40px);height:clamp(28px,4.6vw,40px);border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:clamp(15px,2.5vw,22px);border:2.5px solid #fffdf7;transition:left .32s ease,top .32s ease;transform:translate(-50%,-50%);}
-    .dice-box{width:clamp(64px,10vw,84px);height:clamp(64px,10vw,84px);border-radius:22px;background:linear-gradient(145deg,#fff,#fff3d6);color:#b91c1c;border:3px solid #ffd166;box-shadow:0 6px 0 #d97706,0 14px 26px rgba(0,0,0,.42);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;}
-    .kahoot-a{background:#e21b3c;border-color:#ff758f;}
-    .kahoot-b{background:#1368ce;border-color:#6cb2ff;}
-    .kahoot-c{background:#d89e00;border-color:#ffe599;}
-    .kahoot-d{background:#26890c;border-color:#80ed99;}
-    .modal-backdrop{position:fixed;inset:0;background:rgba(9,17,24,.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:50;}
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; margin-top: 14px; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+    button {
+      cursor: pointer; border: 0; border-radius: 12px; padding: 11px 16px;
+      font-weight: 700; font-size: 15px; transition: transform .08s ease, opacity .15s;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-gold { background: var(--gold); color: #1f1300; }
+    .btn-green { background: var(--green); color: #042117; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-sec { background: #334155; color: #fff; }
+    input, select, textarea {
+      width: 100%; background: #08131a; color: var(--text);
+      border: 1px solid rgba(255,255,255,0.18); border-radius: 10px;
+      padding: 10px 12px; font-size: 14px; margin-top: 6px;
+    }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; background: rgba(251,191,36,0.18); color: var(--gold);
+    }
+    /* 棋盤 */
+    .board {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px;
+    }
+    .tile {
+      background: #17493a; border: 1px solid rgba(253,230,138,0.45);
+      border-radius: 12px; padding: 10px 6px; text-align: center; min-height: 76px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .tile.active { outline: 3px solid var(--gold); background: #991b1b; }
+    .tile-name { font-weight: 800; font-size: 13px; }
+    .teams-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+    .team-box {
+      background: var(--panel-2); border-radius: 12px; padding: 10px 12px;
+      border-left: 5px solid var(--gold);
+    }
+    .team-box.turn { outline: 2px solid var(--gold); }
+    /* 學生端專用 */
+    .student-shell { max-width: 480px; margin: 24px auto; text-align: center; }
+    .team-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    .team-btn { padding: 18px 12px; font-size: 17px; border-radius: 14px; color: #fff; }
+    .opts { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 14px; }
+    .opt-0 { background: var(--red); color: #fff; }
+    .opt-1 { background: var(--blue); color: #fff; }
+    .opt-2 { background: var(--amber); color: #fff; }
+    .opt-3 { background: var(--green); color: #042117; }
+    .q-list { max-height: 280px; overflow: auto; margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); }
+    .q-item { padding: 8px 4px; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 13px; display: flex; justify-content: space-between; gap: 8px; }
+    .qr-box { background: #fff; padding: 10px; border-radius: 12px; display: inline-block; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div id="snow-layer" aria-hidden="true"></div>
+  <!-- ==================== 1. 學生端（嚴格隔離：無題庫、無控場、無大螢幕切換） ==================== -->
+  <div id="view-student" class="wrap student-shell hidden">
+    <div class="card">
+      <span class="badge">🎄 學生作答端</span>
+      <h2 id="stu-room-title" style="margin:8px 0 4px">聖誕大富翁</h2>
+      <div id="stu-phase-badge" class="muted">請先選擇你的隊伍</div>
 
-  <!-- 頂部角色切換列（老師端 / 大螢幕投影端 / 學生端） -->
-  <header class="relative z-20 mx-auto max-w-7xl px-3 sm:px-6 pt-3 pb-2">
-    <div class="flex flex-wrap items-center justify-between gap-2.5 rounded-3xl border border-amber-200/25 bg-slate-900/75 px-4 py-3 backdrop-blur-md shadow-xl">
-      <div class="flex items-center gap-3 flex-wrap">
-        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-500 to-amber-400 text-2xl">🎄</div>
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-lg sm:text-xl font-black text-amber-100">聖誕大富翁 Kahoot 版</h1>
-            <span class="rounded-full bg-emerald-500/25 border border-emerald-300/40 px-2.5 py-0.5 text-[11px] font-bold text-emerald-200">
-              PIN：<span id="top-room-code" class="font-mono text-amber-300">XMAS</span>
-            </span>
-            <span class="rounded-full bg-amber-400/20 border border-amber-300/40 px-2.5 py-0.5 text-[11px] font-bold text-amber-200">
-              題庫：<span id="top-question-count">0</span> 題
-            </span>
-          </div>
-          <p class="text-[11px] text-slate-300">老師控管與更新題庫 · 大螢幕投影競賽 · 學生掃碼作答/擲骰/搶答</p>
-        </div>
+      <!-- 階段 A：選隊伍 -->
+      <div id="stu-lobby">
+        <input id="stu-name" placeholder="輸入姓名或座號（例：05 小明）" />
+        <div id="stu-team-buttons" class="team-pick"></div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-1.5">
-        <button id="tab-teacher" type="button" class="role-tab rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-black bg-emerald-400 text-slate-950">👩‍🏫 老師端（題庫/控管）</button>
-        <button id="tab-host" type="button" class="role-tab rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-black bg-white/10 text-amber-100 border border-amber-200/25">🖥️ 大螢幕投影</button>
-        <button id="tab-student" type="button" class="role-tab rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-black bg-white/10 text-sky-100 border border-sky-300/30">📱 學生手機端</button>
-        <button id="btn-open-qr" type="button" class="rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-300 px-3.5 py-2 text-xs sm:text-sm font-black text-slate-950">📲 掃碼 QR</button>
-      </div>
-    </div>
-  </header>
-
-  <!-- 1. 老師端（Kahoot Host Console：更新題庫、課次篩選、控管流程、學生名單） -->
-  <section id="view-teacher" class="relative z-10 mx-auto max-w-7xl px-3 sm:px-6 pb-10 pt-1 grid grid-cols-1 lg:grid-cols-12 gap-4">
-    <div class="lg:col-span-5 flex flex-col gap-4">
-      <div class="rounded-3xl border border-amber-200/25 bg-slate-900/75 p-4 backdrop-blur-md shadow-xl">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-base font-black text-amber-200">🎮 課堂控管中心</h2>
-          <span class="rounded-full bg-emerald-500/20 border border-emerald-300/40 px-2.5 py-0.5 text-xs font-bold text-emerald-200">
-            ● <span id="teacher-peer-status">連線就緒</span> · <span id="teacher-student-count">0</span> 人在線
-          </span>
+      <!-- 階段 B：選隊後畫面 -->
+      <div id="stu-game" class="hidden">
+        <div style="margin:10px 0;font-weight:700">
+          已加入：<span id="stu-my-team" style="color:var(--gold)"></span> · <span id="stu-my-name"></span>
         </div>
 
-        <div class="grid grid-cols-2 gap-2 mb-3">
-          <div>
-            <label class="block text-[11px] text-slate-300 font-bold mb-1">房間 PIN 碼</label>
-            <input id="teacher-room-input" type="text" maxlength="8" class="w-full rounded-xl bg-slate-950 border border-amber-200/30 px-3 py-2 text-sm font-mono uppercase text-amber-300" />
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-300 font-bold mb-1">分組隊數</label>
-            <select id="teacher-team-count" class="w-full rounded-xl bg-slate-950 border border-amber-200/30 px-3 py-2 text-sm font-bold text-amber-200">
-              <option value="2">2 隊</option>
-              <option value="3">3 隊</option>
-              <option value="4" selected>4 隊</option>
-            </select>
-          </div>
+        <div id="stu-dice-area" style="margin:14px 0">
+          <button id="stu-roll-btn" class="btn-gold" style="width:100%;padding:16px;font-size:18px" onclick="studentRollDice()">
+            🎲 擲骰子前進
+          </button>
+          <div id="stu-dice-msg" class="muted" style="margin-top:8px"></div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2 mb-3">
-          <button id="btn-teacher-launch-question" type="button" class="rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 px-3 py-2.5 text-xs sm:text-sm font-black text-white">🎯 立即出題（同步手機）</button>
-          <button id="btn-teacher-roll" type="button" class="rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-300 px-3 py-2.5 text-xs sm:text-sm font-black text-slate-950">🎲 替目前隊伍擲骰</button>
-          <button id="btn-teacher-open-host" type="button" class="rounded-2xl bg-sky-400 px-3 py-2 text-xs font-black text-slate-950">🖥️ 切到大螢幕模式</button>
-          <button id="btn-teacher-reset" type="button" class="rounded-2xl border border-rose-300/35 bg-rose-500/20 px-3 py-2 text-xs font-bold text-rose-100">🔄 重置本局分數</button>
+        <div id="stu-question-area" class="hidden">
+          <div id="stu-q-text" style="font-size:18px;font-weight:800;margin:10px 0"></div>
+          <div id="stu-opts" class="opts"></div>
         </div>
 
-        <div class="rounded-2xl bg-slate-950/70 border border-white/10 p-3">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-black text-amber-200">👥 已加入學生名單</span>
-            <button id="btn-teacher-qr" type="button" class="text-xs font-bold text-sky-300 underline">顯示大 QR Code</button>
-          </div>
-          <div id="teacher-student-list" class="flex flex-wrap gap-1.5 min-h-[28px]">
-            <span class="text-xs text-slate-400">尚無學生連線，可先用「學生手機端」分頁測試。</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="rounded-3xl border border-amber-200/25 bg-slate-900/75 p-4 backdrop-blur-md shadow-xl">
-        <h2 class="text-base font-black text-amber-200 mb-2">➕ 快速新增單題</h2>
-        <div class="flex flex-col gap-2 text-xs">
-          <input id="new-q-text" type="text" class="rounded-xl bg-slate-950 border border-white/15 px-3 py-2 text-white" placeholder="題目，例如：【L1】「謝謝」的意思是？" />
-          <div class="grid grid-cols-2 gap-2">
-            <input id="new-q-opt0" type="text" class="rounded-xl bg-slate-950 border border-white/15 px-2.5 py-2 text-white" placeholder="選項 A" />
-            <input id="new-q-opt1" type="text" class="rounded-xl bg-slate-950 border border-white/15 px-2.5 py-2 text-white" placeholder="選項 B" />
-            <input id="new-q-opt2" type="text" class="rounded-xl bg-slate-950 border border-white/15 px-2.5 py-2 text-white" placeholder="選項 C" />
-            <input id="new-q-opt3" type="text" class="rounded-xl bg-slate-950 border border-white/15 px-2.5 py-2 text-white" placeholder="選項 D" />
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <select id="new-q-correct" class="rounded-xl bg-slate-950 border border-white/15 px-2.5 py-2 text-amber-200 font-bold">
-              <option value="0">正確答案：A</option>
-              <option value="1">正確答案：B</option>
-              <option value="2">正確答案：C</option>
-              <option value="3">正確答案：D</option>
-            </select>
-            <input id="new-q-reward" type="number" value="20" min="5" max="100" class="rounded-xl bg-slate-950 border border-white/15 px-2.5 py-2 text-amber-200 font-bold" />
-          </div>
-          <button id="btn-add-single-question" type="button" class="rounded-xl bg-emerald-400 py-2.5 text-xs font-black text-slate-950">＋ 加入題庫並同步</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="lg:col-span-7 rounded-3xl border border-amber-200/25 bg-slate-900/75 p-4 backdrop-blur-md shadow-xl flex flex-col">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <div>
-          <h2 class="text-base font-black text-amber-200">📚 題庫更新與 JSON 管理</h2>
-          <p class="text-[11px] text-slate-300">支援上傳 .json 檔、貼上整包物件或純 questions 陣列，儲存後自動寫入本機並廣播。</p>
-        </div>
-        <div class="flex flex-wrap gap-1.5">
-          <label class="cursor-pointer rounded-xl bg-sky-400 px-3 py-2 text-xs font-black text-slate-950">
-            📂 上傳 JSON 檔
-            <input id="teacher-json-file" type="file" accept=".json,application/json" class="hidden" />
-          </label>
-          <button id="btn-teacher-export-json" type="button" class="rounded-xl border border-amber-200/30 bg-white/10 px-3 py-2 text-xs font-bold text-amber-100">💾 匯出</button>
-          <button id="btn-teacher-restore-json" type="button" class="rounded-xl border border-rose-300/35 bg-rose-500/15 px-3 py-2 text-xs font-bold text-rose-200">還原預設</button>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2 mb-2 text-xs">
-        <span class="text-slate-300 font-bold">課次篩選（當代中文）：</span>
-        <select id="lesson-filter-select" class="rounded-xl bg-slate-950 border border-amber-200/30 px-2.5 py-1.5 text-amber-200 font-bold">
-          <option value="ALL">全部課次</option>
-          <option value="L1">L1</option><option value="L2">L2</option><option value="L3">L3</option>
-          <option value="L4">L4</option><option value="L5">L5</option><option value="L6">L6</option>
-          <option value="L7">L7</option><option value="L8">L8</option><option value="L9">L9</option><option value="L10">L10</option>
-        </select>
-        <button id="btn-apply-lesson-filter" type="button" class="rounded-xl bg-amber-400/20 border border-amber-300/40 px-3 py-1.5 font-bold text-amber-200">套用此課次為本局題庫</button>
-        <span id="teacher-feedback" class="text-emerald-300 font-bold ml-auto"></span>
-      </div>
-
-      <textarea id="teacher-json-textarea" class="flex-1 min-h-[340px] w-full rounded-2xl bg-slate-950 border border-amber-200/25 p-3 text-xs font-mono text-amber-100"></textarea>
-      <div class="mt-3 flex justify-end">
-        <button id="btn-teacher-save-json" type="button" class="rounded-2xl bg-emerald-400 hover:bg-emerald-300 px-5 py-2.5 text-sm font-black text-slate-950">✅ 儲存並更新題庫</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- 2. 大螢幕投影端（Kahoot Stage + 3D 聖誕大富翁棋盤） -->
-  <main id="view-host" class="hidden relative z-10 mx-auto max-w-7xl px-3 sm:px-6 pb-8 pt-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-    <section class="lg:col-span-8 flex flex-col items-center justify-center rounded-3xl border border-amber-200/25 bg-slate-950/35 backdrop-blur-sm shadow-2xl overflow-hidden">
-      <div class="w-full px-4 pt-3"><div class="fairy-lights"><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span></div></div>
-      <div class="board-stage">
-        <div id="board-3d-wrapper" class="board-3d-wrapper">
-          <div class="board-base">
-            <div id="board-grid" class="board-grid">
-              <div class="board-center">
-                <div class="text-amber-200 text-xs font-extrabold">🎄 暖心聖誕糖霜棋盤 🎅</div>
-                <div class="my-auto flex flex-col items-center gap-2 w-full">
-                  <div class="rounded-2xl bg-black/35 border border-amber-200/30 px-3 py-1.5">
-                    <div class="text-[11px] text-amber-200/80 font-bold">
-                      第 <span id="round-display" class="text-white">1</span> / <span id="max-round-display">12</span> 回合 · 目標 <span id="target-stars-display" class="text-amber-300">100</span> ⭐
-                    </div>
-                    <div class="mt-0.5 flex items-center justify-center gap-1.5 text-base font-black text-white">
-                      <span id="current-player-avatar">🎅</span>
-                      <span id="current-player-name">紅鼻子馴鹿隊</span>
-                    </div>
-                  </div>
-                  <button id="btn-roll-dice" type="button" class="dice-box">
-                    <span id="dice-face" class="text-3xl font-black leading-none">🎲</span>
-                    <span id="dice-number-label" class="text-[10px] font-extrabold text-rose-700 mt-1">點我擲骰</span>
-                  </button>
-                  <p id="center-status-text" class="text-xs text-emerald-200 font-bold px-2">讓學生掃碼進房，或直接點骰子前進！</p>
-                </div>
-                <div class="text-[10px] text-amber-100/80 font-bold">🎁 禮物 · ❄️ 冰晶 · 🃏 驚喜 · 🎯 挑戰 · 🏡 聖誕屋</div>
-              </div>
-              <div id="tokens-layer" class="tokens-layer"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <aside class="lg:col-span-4 flex flex-col gap-3.5">
-      <div class="rounded-3xl border border-amber-200/25 bg-slate-900/70 p-4 backdrop-blur-md shadow-xl">
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="text-sm font-black text-amber-100">🏆 分組競賽排行榜</h2>
-          <button id="btn-host-toggle-view" type="button" class="rounded-xl bg-white/10 px-2.5 py-1 text-xs font-bold text-amber-100">🧊 <span id="view-mode-text">3D 視角</span></button>
-        </div>
-        <div id="scoreboard-list" class="flex flex-col gap-2"></div>
-      </div>
-
-      <div class="rounded-3xl border border-amber-200/25 bg-slate-900/70 p-4 backdrop-blur-md shadow-xl">
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="text-sm font-black text-amber-100">📱 即時作答與搶答牆</h2>
-          <span class="text-xs font-bold text-emerald-300">作答：<span id="answer-tally">0</span> 人</span>
-        </div>
-        <div id="buzz-feed" class="max-h-48 overflow-y-auto flex flex-col gap-1.5 text-xs"></div>
-      </div>
-    </aside>
-  </main>
-
-  <!-- 3. 學生手機端（Kahoot 色塊控制器：A/B/C/D 同步作答 + 擲骰 + 舉手搶答） -->
-  <section id="view-student" class="hidden relative z-10 min-h-[82vh] flex-col items-center justify-center p-4 max-w-md mx-auto">
-    <div class="w-full rounded-3xl border border-amber-200/30 bg-slate-900/85 p-4 backdrop-blur-md shadow-2xl">
-      <div class="flex items-center justify-between mb-3">
-        <div>
-          <h2 class="text-base font-black text-amber-200">📱 學生作答控制器</h2>
-          <p id="student-conn-status" class="text-[11px] text-amber-300 font-bold">● 等待加入房間</p>
-        </div>
-        <button id="btn-student-join" type="button" class="rounded-xl bg-emerald-400 px-3 py-1.5 text-xs font-black text-slate-950">加入房間</button>
-      </div>
-
-      <div class="grid grid-cols-5 gap-2 mb-3">
-        <input id="student-room-input" type="text" maxlength="8" class="col-span-2 rounded-xl bg-slate-950 border border-amber-200/30 px-2.5 py-2 text-sm font-mono uppercase text-amber-300" placeholder="XMAS" />
-        <input id="student-nickname-input" type="text" maxlength="12" class="col-span-3 rounded-xl bg-slate-950 border border-amber-200/30 px-2.5 py-2 text-sm font-bold text-white" placeholder="輸入姓名或座號" />
-      </div>
-
-      <div id="student-team-picker" class="grid grid-cols-2 gap-2 mb-3"></div>
-
-      <div class="rounded-2xl bg-black/40 border border-amber-200/20 p-3 mb-3 text-center">
-        <div class="text-[11px] text-amber-200/80 font-bold">目前輪到</div>
-        <div id="student-turn-banner" class="text-base font-black text-white mt-0.5">🎅 紅鼻子馴鹿隊</div>
-        <div id="student-team-stars" class="text-xs text-amber-300 font-bold mt-1">本隊目前星幣：20 ⭐</div>
-      </div>
-
-      <div id="student-quiz-box" class="hidden rounded-2xl border-2 border-pink-300/60 bg-pink-950/50 p-3 mb-3">
-        <div class="text-xs font-black text-pink-200 mb-1">🎯 老師已出題！點選色塊作答：</div>
-        <p id="student-quiz-question" class="text-sm font-bold text-white mb-2.5"></p>
-        <div id="student-quiz-options" class="grid grid-cols-2 gap-2"></div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2.5">
-        <button id="btn-student-roll" type="button" class="rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-300 py-3.5 text-sm font-black text-slate-950">🎲 擲骰前進</button>
-        <button id="btn-student-buzz" type="button" class="rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 py-3.5 text-sm font-black text-white">🙋 舉手搶答</button>
-      </div>
-      <p id="student-feedback-toast" class="mt-3 text-center text-xs font-bold text-emerald-300 min-h-[18px]"></p>
-    </div>
-  </section>
-
-  <!-- QR Code 彈窗 -->
-  <div id="modal-qr" class="modal-backdrop hidden">
-    <div class="w-full max-w-lg rounded-3xl border-2 border-amber-300/45 bg-slate-900/95 p-5 text-white shadow-2xl">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-lg font-black text-amber-200">📲 學生掃碼加入（?role=student）</h3>
-        <button type="button" data-close-modal="modal-qr" class="rounded-xl bg-white/10 px-3 py-1.5 text-xs font-bold">✕ 關閉</button>
-      </div>
-      <div class="flex flex-col items-center rounded-3xl bg-white p-5 mx-auto w-fit border-4 border-amber-300">
-        <div id="qr-code-container"></div>
-        <span class="mt-2 rounded-full bg-slate-900 px-3 py-0.5 text-xs font-mono font-black text-amber-300">PIN：<span id="qr-room-code-text">XMAS</span></span>
-      </div>
-      <div class="mt-4 rounded-2xl border border-amber-300/30 bg-amber-500/10 p-3 text-xs">
-        <label for="public-url-input" class="block font-black text-amber-200 mb-1">🌐 公開網址（GitHub Pages / HTTPS）：</label>
-        <input id="public-url-input" type="url" class="w-full rounded-xl bg-slate-950/80 border border-amber-200/30 px-3 py-2 text-xs text-white font-mono" placeholder="https://你的帳號.github.io/christmas-monopoly/" />
-        <div id="private-preview-warning" class="mt-2 rounded-xl bg-rose-500/20 border border-rose-300/40 p-2.5 text-[11px] text-rose-100 hidden">
-          ⚠️ 目前為本機或預覽網址，學生手機掃描前請先部署到公開 HTTPS 網址並貼在上方。
-        </div>
-      </div>
-      <div class="mt-3 flex flex-wrap gap-2">
-        <input id="student-join-url-readonly" type="text" readonly class="flex-1 min-w-[180px] rounded-xl bg-slate-800 px-3 py-2 text-[11px] font-mono text-slate-300" />
-        <button id="btn-copy-join-url" type="button" class="rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-black text-slate-950">📋 複製連結</button>
-        <button id="btn-qr-open-student" type="button" class="rounded-xl bg-sky-500 px-3.5 py-2 text-xs font-black text-slate-950">📱 切到學生端測試</button>
+        <div id="stu-feedback" style="margin-top:14px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.06);font-weight:700"></div>
       </div>
     </div>
   </div>
 
-  <!-- 大螢幕挑戰題 / 事件彈窗 -->
-  <div id="modal-event" class="modal-backdrop hidden">
-    <div class="w-full max-w-lg rounded-3xl border-2 border-amber-300/60 bg-slate-900 p-6 text-white shadow-2xl">
-      <div class="flex items-center gap-3 mb-3">
-        <div id="event-modal-icon" class="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-400/20 text-2xl">🎯</div>
+  <!-- ==================== 2. 老師控制台（最高權限：改題、更新題庫、控制走向、開投影） ==================== -->
+  <div id="view-teacher" class="wrap hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
         <div>
-          <span id="event-modal-badge" class="rounded-full bg-amber-400/20 px-2.5 py-0.5 text-[11px] font-black text-amber-300">挑戰題</span>
-          <h3 id="event-modal-title" class="text-lg font-black mt-0.5">事件標題</h3>
+          <span class="badge">👩‍🏫 老師控制台（最高權限）</span>
+          <h2 style="margin:6px 0 0">聖誕大富翁控場中心</h2>
+        </div>
+        <div class="row">
+          <button class="btn-gold" onclick="openBoardWindow()">🖥️ 投影大螢幕（另開視窗）</button>
+          <button class="btn-sec" onclick="resetGame()">🔄 重置全場</button>
         </div>
       </div>
-      <p id="event-modal-desc" class="text-sm text-slate-200 mb-4"></p>
-      <div id="event-quiz-options" class="hidden grid-cols-2 gap-2 mb-4"></div>
-      <div id="event-modal-result" class="hidden rounded-2xl border border-emerald-300/40 bg-emerald-500/15 p-3 text-sm font-bold text-emerald-200 mb-4"></div>
-      <button id="btn-event-confirm" type="button" class="w-full rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-300 py-3 text-sm font-black text-slate-950">下一回合 / 繼續</button>
+
+      <div class="row" style="margin-top:12px">
+        <div style="flex:1;min-width:160px">
+          <label class="muted">房間代碼</label>
+          <input id="t-room" value="XMAS-B1" onchange="changeRoom(this.value)" />
+        </div>
+        <div style="flex:1;min-width:160px">
+          <label class="muted">隊伍數量</label>
+          <select id="t-team-count" onchange="setTeamCount(Number(this.value))">
+            <option value="2">2 隊</option>
+            <option value="3">3 隊</option>
+            <option value="4" selected>4 隊</option>
+          </select>
+        </div>
+        <div style="flex:2;min-width:240px">
+          <label class="muted">學生掃碼專用網址（公開 HTTPS，自動帶 ?role=student）</label>
+          <input id="t-base-url" placeholder="https://帳號.github.io/repo/index.html" oninput="renderQR()" />
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- 左：遊戲走向控制 + 學生 QR -->
+      <div class="card">
+        <h3>🎮 遊戲走向控制</h3>
+        <div class="row">
+          <button class="btn-gold" onclick="teacherRollAndAsk()">🎲 幫目前隊伍擲骰並出題</button>
+          <button class="btn-green" onclick="pushNextQuestion()">🎯 同步出下一題</button>
+          <button class="btn-red" onclick="revealAnswer()">✅ 公布答案並結算</button>
+          <button class="btn-sec" onclick="nextTurn()">⏭️ 換下一隊</button>
+        </div>
+        <div id="t-current-q" style="margin-top:12px;padding:12px;border-radius:12px;background:#091720"></div>
+        <div id="t-teams" class="teams-bar"></div>
+
+        <div style="margin-top:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+          <div class="qr-box"><canvas id="qr-canvas" width="132" height="132"></canvas></div>
+          <div>
+            <div style="font-weight:700">學生端 QR Code（僅含選隊、擲骰、作答）</div>
+            <div id="student-link-text" class="muted" style="word-break:break-all;margin-top:4px"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右：題庫管理與單題修改 -->
+      <div class="card">
+        <h3>📚 題庫管理（共 <span id="t-q-count">0</span> 題）</h3>
+        <div class="row">
+          <select id="t-lesson-filter" style="width:auto;margin:0" onchange="renderQuestionList()">
+            <option value="ALL">全部課次（L01–L13）</option>
+          </select>
+          <button class="btn-sec" onclick="exportQuestions()">匯出 JSON</button>
+          <label class="btn-sec" style="padding:11px 16px;border-radius:12px;cursor:pointer">
+            匯入 JSON <input type="file" accept=".json" style="display:none" onchange="importQuestionsFile(event)" />
+          </label>
+        </div>
+
+        <div id="t-q-list" class="q-list"></div>
+
+        <h4 style="margin:12px 0 4px">新增 / 修改題目</h4>
+        <input id="edit-q" placeholder="題目內容" />
+        <div class="row">
+          <input id="edit-a" placeholder="選項 A" style="flex:1" />
+          <input id="edit-b" placeholder="選項 B" style="flex:1" />
+        </div>
+        <div class="row">
+          <input id="edit-c" placeholder="選項 C" style="flex:1" />
+          <input id="edit-d" placeholder="選項 D" style="flex:1" />
+        </div>
+        <div class="row">
+          <select id="edit-ans" style="flex:1">
+            <option value="0">正解 A</option>
+            <option value="1">正解 B</option>
+            <option value="2">正解 C</option>
+            <option value="3">正解 D</option>
+          </select>
+          <input id="edit-reward" type="number" value="20" style="flex:1" />
+          <button class="btn-green" onclick="saveEditedQuestion()">儲存題目</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. 投影大螢幕（棋盤、分數、題目、學生作答統計） ==================== -->
+  <div id="view-board" class="wrap hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <span class="badge">🖥️ 投影大螢幕</span>
+          <h2 id="b-title" style="margin:6px 0 0">聖誕大富翁 · 當代中文 B1</h2>
+        </div>
+        <div id="b-phase" class="badge" style="font-size:15px">等待開始</div>
+      </div>
+
+      <div id="b-question" style="margin-top:14px;padding:18px;border-radius:14px;background:#08161f;font-size:24px;font-weight:800;min-height:84px">
+        請老師同步出題…
+      </div>
+      <div id="b-options" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px"></div>
+
+      <div id="b-board" class="board"></div>
+      <div id="b-teams" class="teams-bar"></div>
+      <div id="b-answers" class="muted" style="margin-top:10px"></div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'xmas_monopoly_3d_data_v2';
-    const DEFAULT_GAME_DATA = {
-  "tiles": [
-    {
-      "name": "聖誕村起點",
-      "type": "start",
-      "icon": "🎅",
-      "sub": "經過 +15⭐"
-    },
-    {
-      "name": "薑餅人餅乾",
-      "type": "gift",
-      "icon": "🍪",
-      "sub": "甜蜜禮物"
-    },
-    {
-      "name": "聖誕知識王",
-      "type": "challenge",
-      "icon": "🎯",
-      "sub": "答題拿星幣"
-    },
-    {
-      "name": "極光許願樹",
-      "type": "chance",
-      "icon": "🎄",
-      "sub": "驚喜抽卡"
-    },
-    {
-      "name": "冰晶滑冰場",
-      "type": "snowstorm",
-      "icon": "❄️",
-      "sub": "冰雪考驗"
-    },
-    {
-      "name": "拐杖糖小舖",
-      "type": "milestone",
-      "icon": "🏡",
-      "sub": "聖誕屋 +10⭐"
-    },
-    {
-      "name": "馴鹿快遞站",
-      "type": "gift",
-      "icon": "🦌",
-      "sub": "幸運禮物"
-    },
-    {
-      "name": "課堂挑戰題",
-      "type": "challenge",
-      "icon": "🔔",
-      "sub": "搶答時間"
-    },
-    {
-      "name": "雪花占卜屋",
-      "type": "chance",
-      "icon": "🃏",
-      "sub": "命運卡片"
-    },
-    {
-      "name": "暴風雪山谷",
-      "type": "snowstorm",
-      "icon": "⛄",
-      "sub": "小心打滑"
-    },
-    {
-      "name": "暖心可可屋",
-      "type": "milestone",
-      "icon": "☕",
-      "sub": "休息站 +12⭐"
-    },
-    {
-      "name": "魔法禮物襪",
-      "type": "gift",
-      "icon": "🧦",
-      "sub": "拆禮物啦"
-    },
-    {
-      "name": "智慧小鈴鐺",
-      "type": "challenge",
-      "icon": "🎓",
-      "sub": "腦力激盪"
-    },
-    {
-      "name": "星光許願池",
-      "type": "chance",
-      "icon": "✨",
-      "sub": "隨機驚喜"
-    },
-    {
-      "name": "北極郵政局",
-      "type": "gift",
-      "icon": "📮",
-      "sub": "寄出祝福"
-    },
-    {
-      "name": "聖誕大教堂",
-      "type": "milestone",
-      "icon": "⛪",
-      "sub": "合唱 +15⭐"
-    },
-    {
-      "name": "冰封迷宮陣",
-      "type": "snowstorm",
-      "icon": "🧊",
-      "sub": "寒風考驗"
-    },
-    {
-      "name": "終極搶答台",
-      "type": "challenge",
-      "icon": "🏆",
-      "sub": "高分挑戰"
-    },
-    {
-      "name": "煙火倒數夜",
-      "type": "chance",
-      "icon": "🎆",
-      "sub": "歡樂抽卡"
-    },
-    {
-      "name": "金鈴鐺寶庫",
-      "type": "gift",
-      "icon": "🎁",
-      "sub": "豪華寶箱"
-    }
-  ],
-  "questions": [
-    {
-      "question": "【L1】「你 (nǐ)」的意思是？",
-      "options": [
-        "you",
-        "I, me",
-        "we, us",
-        "he, him"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「來 (lái)」的意思是？",
-      "options": [
-        "to be",
-        "to come",
-        "to pick sb up",
-        "fine, well"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「是 (shì)」的意思是？",
-      "options": [
-        "to come",
-        "this",
-        "to be",
-        "not"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「小姐 (xiǎojiě)」的意思是？",
-      "options": [
-        "Mr.",
-        "teacher",
-        "friend",
-        "Miss, Ms."
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「嗎 (ma)」的意思是？",
-      "options": [
-        "sentence final particle",
-        "to want to",
-        "very",
-        "which"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「接 (jiē)」的意思是？",
-      "options": [
-        "to drink",
-        "to pick sb up",
-        "to like",
-        "to be surnamed"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「我們 (wǒmen)」的意思是？",
-      "options": [
-        "you (plural)",
-        "they",
-        "we, us",
-        "I, me"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「我 (wǒ)」的意思是？",
-      "options": [
-        "you",
-        "he, him",
-        "we, us",
-        "I, me"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「這 (zhè)」的意思是？",
-      "options": [
-        "this",
-        "that",
-        "which",
-        "who"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「先生 (xiānshēng)」的意思是？",
-      "options": [
-        "Miss, Ms.",
-        "Mr.",
-        "aunt",
-        "wife"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「好 (hǎo)」的意思是？",
-      "options": [
-        "not",
-        "very",
-        "fine, well",
-        "sorry"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「姓 (xìng)」的意思是？",
-      "options": [
-        "to be called",
-        "to ask",
-        "to welcome",
-        "to be surnamed"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「叫 (jiào)」的意思是？",
-      "options": [
-        "to be called, i.e., to have the firstname xx",
-        "to be surnamed",
-        "to say",
-        "to teach"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「你們 (nǐmen)」的意思是？",
-      "options": [
-        "we, us",
-        "you (plural)",
-        "they",
-        "you"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「歡迎 (huānyíng)」的意思是？",
-      "options": [
-        "thank you",
-        "you're welcome",
-        "welcome",
-        "goodbye"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「請問 (qǐngwèn)」的意思是？",
-      "options": [
-        "Yes",
-        "Sorry",
-        "Hello",
-        "May I ask you…Excuse me, …"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「是的 (shìde)」的意思是？",
-      "options": [
-        "yes",
-        "no",
-        "maybe",
-        "OK"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「謝謝 (xièxie)」的意思是？",
-      "options": [
-        "You're welcome",
-        "Thank you.",
-        "Sorry",
-        "Excuse me"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「不客氣 (búkèqì)」的意思是？",
-      "options": [
-        "Thank you",
-        "I'm sorry",
-        "You’re welcome.",
-        "Hello"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「你好 (Nǐ hǎo)」的意思是？",
-      "options": [
-        "Goodbye",
-        "Thank you",
-        "Please",
-        "How are you?Hello."
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「請 (qǐng)」的意思是？",
-      "options": [
-        "please",
-        "not",
-        "very",
-        "also"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「喝 (hē)」的意思是？",
-      "options": [
-        "to eat",
-        "to drink",
-        "to buy",
-        "to see"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「茶 (chá)」的意思是？",
-      "options": [
-        "coffee",
-        "soup",
-        "tea",
-        "water"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「很 (hěn)」的意思是？",
-      "options": [
-        "not",
-        "also",
-        "all",
-        "very"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「好喝 (hǎohē)」的意思是？",
-      "options": [
-        "(lit. good to drink) to taste good",
-        "delicious (food)",
-        "hot",
-        "sweet"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「什麼 (shénme)」的意思是？",
-      "options": [
-        "who",
-        "what",
-        "where",
-        "which"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「人 (rén)」的意思是？",
-      "options": [
-        "family",
-        "student",
-        "person, people",
-        "friend"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「喜歡 (xǐhuān)」的意思是？",
-      "options": [
-        "to hate",
-        "to want",
-        "to know",
-        "to like"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「呢 (ne)」的意思是？",
-      "options": [
-        "sentence final particle",
-        "conjunction",
-        "preposition",
-        "measure word"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「他 (tā)」的意思是？",
-      "options": [
-        "she, her",
-        "he, him",
-        "I, me",
-        "we, us"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「不 (bù)」的意思是？",
-      "options": [
-        "very",
-        "all",
-        "not",
-        "also"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「哪 (nǎ)」的意思是？",
-      "options": [
-        "this",
-        "that",
-        "where",
-        "which"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「要 (yào)」的意思是？",
-      "options": [
-        "to want to",
-        "to be able to",
-        "to have",
-        "to sit"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「咖啡 (kāfēi)」的意思是？",
-      "options": [
-        "tea",
-        "coffee",
-        "juice",
-        "milk"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「烏龍茶 (Wūlóngchá)」的意思是？",
-      "options": [
-        "green tea",
-        "black tea",
-        "Oolong tea",
-        "milk tea"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「對不起 (duìbùqǐ)」的意思是？",
-      "options": [
-        "Thank you",
-        "You're welcome",
-        "Goodbye",
-        "I am sorry."
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L1】「哪國 (nǎguó)」的意思是？",
-      "options": [
-        "Which country?",
-        "What time?",
-        "How many?",
-        "Where?"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「的 (de)」的意思是？",
-      "options": [
-        "aspect marker",
-        "modification marker",
-        "plural marker",
-        "question particle"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「家人 (jiārén)」的意思是？",
-      "options": [
-        "friends",
-        "classmates",
-        "family (members)",
-        "neighbors"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「家 (jiā)」的意思是？",
-      "options": [
-        "school",
-        "store",
-        "library",
-        "home, house"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「漂亮 (piàoliàng)」的意思是？",
-      "options": [
-        "pretty",
-        "expensive",
-        "far",
-        "busy"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「房子 (fángzi)」的意思是？",
-      "options": [
-        "car",
-        "house",
-        "book",
-        "room"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「坐 (zuò)」的意思是？",
-      "options": [
-        "to stand",
-        "to walk",
-        "to sit",
-        "to run"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「有 (yǒu)」的意思是？",
-      "options": [
-        "to be",
-        "to go",
-        "to give",
-        "to have"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「多 (duō)」的意思是？",
-      "options": [
-        "many",
-        "few",
-        "small",
-        "short"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「照片 (zhàopiàn)」的意思是？",
-      "options": [
-        "book",
-        "photo",
-        "ticket",
-        "letter"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「都 (dōu)」的意思是？",
-      "options": [
-        "not",
-        "only",
-        "all, both",
-        "already"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「照相 (zhàoxiàng)」的意思是？",
-      "options": [
-        "to sing",
-        "to read",
-        "to sleep",
-        "to take a photo"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「張 (zhāng)」的意思是？",
-      "options": [
-        "measure word for flat objects (e.g.,paper, tickets)",
-        "measure word for cups",
-        "measure word for buildings",
-        "measure word for people"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「好看 (hǎokàn)」的意思是？",
-      "options": [
-        "delicious",
-        "good-looking",
-        "noisy",
-        "heavy"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「誰 (shéi)」的意思是？",
-      "options": [
-        "what",
-        "when",
-        "who",
-        "why"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「姐姐 (jiějie)」的意思是？",
-      "options": [
-        "younger sister",
-        "older brother",
-        "aunt",
-        "older sister"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「妹妹 (mèimei)」的意思是？",
-      "options": [
-        "younger sister",
-        "older sister",
-        "mother",
-        "daughter"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「爸爸 (bàba)」的意思是？",
-      "options": [
-        "mom",
-        "dad",
-        "son",
-        "uncle"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「媽媽 (māma)」的意思是？",
-      "options": [
-        "dad",
-        "sister",
-        "mom",
-        "grandma"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「請進 (qǐng jìn)」的意思是？",
-      "options": [
-        "Please sit down",
-        "Goodbye",
-        "Wait a moment",
-        "Please come in!"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「伯母 (bómǔ)」的意思是？",
-      "options": [
-        "aunt; here a polite term for afriends’ mothers regardless of age",
-        "grandfather",
-        "husband",
-        "cousin"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「您 (nín)」的意思是？",
-      "options": [
-        "they",
-        "you (honorific)",
-        "we",
-        "myself"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「名字 (Míngzi)」的意思是？",
-      "options": [
-        "country",
-        "age",
-        "name",
-        "address"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「書 (shū)」的意思是？",
-      "options": [
-        "pen",
-        "bag",
-        "desk",
-        "book"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「哥哥 (gēge)」的意思是？",
-      "options": [
-        "older brother",
-        "younger brother",
-        "father",
-        "student"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「老師 (lǎoshī)」的意思是？",
-      "options": [
-        "student",
-        "teacher",
-        "boss",
-        "doctor"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「看書 (kànshū)」的意思是？",
-      "options": [
-        "to watch TV",
-        "to write",
-        "to read",
-        "to listen"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「幾 (jǐ)」的意思是？",
-      "options": [
-        "how much (money)",
-        "which day",
-        "how far",
-        "how many"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「個 (ge)」的意思是？",
-      "options": [
-        "general measure word",
-        "for money",
-        "for time",
-        "for flat items"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「沒 (méi)」的意思是？",
-      "options": [
-        "very",
-        "not",
-        "always",
-        "already"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「兄弟 (xiōngdì)」的意思是？",
-      "options": [
-        "sisters",
-        "parents",
-        "brothers",
-        "cousins"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「姐妹 (jiěmèi)」的意思是？",
-      "options": [
-        "brothers",
-        "teachers",
-        "guests",
-        "sisters"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「五 (wǔ)」的意思是？",
-      "options": [
-        "five",
-        "two",
-        "eight",
-        "ten"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L2】「兩 (liǎng)」的意思是？",
-      "options": [
-        "zero",
-        "two",
-        "six",
-        "nine"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「週末 (zhōumò)」的意思是？",
-      "options": [
-        "weekday",
-        "morning",
-        "weekend",
-        "holiday"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「聽 (tīng)」的意思是？",
-      "options": [
-        "to speak",
-        "to look",
-        "to sing",
-        "to listen"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「音樂 (yīnyuè)」的意思是？",
-      "options": [
-        "music",
-        "movie",
-        "sports",
-        "news"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「運動 (yùndòng)」的意思是？",
-      "options": [
-        "to rest",
-        "to exercise",
-        "to travel",
-        "to study"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「打 (dǎ)」的意思是？",
-      "options": [
-        "to kick",
-        "to swim",
-        "to play (ball games)",
-        "to watch"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「網球 (wǎngqiú)」的意思是？",
-      "options": [
-        "baseball",
-        "basketball",
-        "soccer",
-        "tennis"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「棒球 (bàngqiú)」的意思是？",
-      "options": [
-        "baseball",
-        "tennis",
-        "volleyball",
-        "golf"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「和 (hàn)」的意思是？",
-      "options": [
-        "or",
-        "and, as well as",
-        "but",
-        "because"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「游泳 (yóuyǒng)」的意思是？",
-      "options": [
-        "to run",
-        "to dance",
-        "to swim",
-        "to ride"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「常 (cháng)」的意思是？",
-      "options": [
-        "never",
-        "seldom",
-        "tomorrow",
-        "often"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「籃球 (lánqiú)」的意思是？",
-      "options": [
-        "basketball",
-        "baseball",
-        "soccer",
-        "tennis"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「也 (yě)」的意思是？",
-      "options": [
-        "only",
-        "also",
-        "not",
-        "already"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「踢 (tī)」的意思是？",
-      "options": [
-        "to throw",
-        "to catch",
-        "to kick",
-        "to hit"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「足球 (zúqiú)」的意思是？",
-      "options": [
-        "tennis",
-        "golf",
-        "badminton",
-        "soccer"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「覺得 (juéde)」的意思是？",
-      "options": [
-        "to feel, to think",
-        "to hear",
-        "to forget",
-        "to promise"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「好玩 (hǎowán)」的意思是？",
-      "options": [
-        "boring",
-        "Interesting, fun",
-        "difficult",
-        "tired"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「明天 (míngtiān)」的意思是？",
-      "options": [
-        "yesterday",
-        "today",
-        "tomorrow",
-        "next week"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「早上 (zǎoshàng)」的意思是？",
-      "options": [
-        "evening",
-        "midnight",
-        "noon",
-        "morning"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「去 (qù)」的意思是？",
-      "options": [
-        "to go",
-        "to come",
-        "to return",
-        "to stay"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「怎麼樣 (zěnmeyàng)」的意思是？",
-      "options": [
-        "How much?",
-        "How about it?How does that sounds?What do you think?",
-        "Why?",
-        "Where?"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「啊 (a)」的意思是？",
-      "options": [
-        "noun",
-        "verb",
-        "sentence-final particle",
-        "adjective"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「做什麼 (zuò shénme)」的意思是？",
-      "options": [
-        "go where",
-        "eat what",
-        "buy what",
-        "do what"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「好啊 (hǎo a)」的意思是？",
-      "options": [
-        "OK",
-        "No way",
-        "Sorry",
-        "Too expensive"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「今天 (jīntiān)」的意思是？",
-      "options": [
-        "yesterday",
-        "today",
-        "tomorrow",
-        "last month"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「晚上 (wǎnshàng)」的意思是？",
-      "options": [
-        "morning",
-        "noon",
-        "evening, night",
-        "dawn"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「看 (kàn)」的意思是？",
-      "options": [
-        "to hear",
-        "to say",
-        "to buy",
-        "to see, to watch"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「電影 (diànyǐng)」的意思是？",
-      "options": [
-        "movie",
-        "music",
-        "book",
-        "song"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「妳 (nǐ)」的意思是？",
-      "options": [
-        "he",
-        "you (female)",
-        "we",
-        "they"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「想 (xiǎng)」的意思是？",
-      "options": [
-        "to finish",
-        "to sell",
-        "to want, to think",
-        "to wear"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「還是 (háishì)」的意思是？",
-      "options": [
-        "and",
-        "but",
-        "so",
-        "or (used in a question)"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「吧 (ba)」的意思是？",
-      "options": [
-        "sentence final particle for suggestion",
-        "past tense",
-        "negation",
-        "comparison"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「可以 (kěyǐ)」的意思是？",
-      "options": [
-        "must not",
-        "could (possibility)",
-        "already",
-        "never"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「學 (xué)」的意思是？",
-      "options": [
-        "to teach",
-        "to forget",
-        "to learn, to study",
-        "to play"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「中文 (Zhōngwén)」的意思是？",
-      "options": [
-        "English",
-        "Japanese",
-        "Spanish",
-        "Chinese language"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「一起 (yìqǐ)」的意思是？",
-      "options": [
-        "together",
-        "alone",
-        "separately",
-        "later"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「吃 (chī)」的意思是？",
-      "options": [
-        "to drink",
-        "to eat",
-        "to cook",
-        "to order"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「晚飯 (wǎnfàn)」的意思是？",
-      "options": [
-        "breakfast",
-        "lunch",
-        "dinner",
-        "snack"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「菜 (cài)」的意思是？",
-      "options": [
-        "fruit",
-        "drink",
-        "rice",
-        "cuisine"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L3】「好不好 (hǎobùhǎo)」的意思是？",
-      "options": [
-        "How about…?How does that sound?",
-        "Is it expensive?",
-        "Where is it?",
-        "Who is it?"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「一共 (yígòng)」的意思是？",
-      "options": [
-        "separately",
-        "altogether",
-        "sometimes",
-        "almost"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「多少 (duōshǎo)」的意思是？",
-      "options": [
-        "what time",
-        "which day",
-        "how much, how many",
-        "why"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「錢 (qián)」的意思是？",
-      "options": [
-        "ticket",
-        "price",
-        "card",
-        "money"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「老闆 (lǎobǎn)」的意思是？",
-      "options": [
-        "store-owner, boss",
-        "customer",
-        "student",
-        "driver"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「買 (mǎi)」的意思是？",
-      "options": [
-        "to sell",
-        "to buy",
-        "to borrow",
-        "to return"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「杯 (bēi)」的意思是？",
-      "options": [
-        "bowl",
-        "plate",
-        "cup",
-        "bottle"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「熱 (rè)」的意思是？",
-      "options": [
-        "cold",
-        "sour",
-        "spicy",
-        "hot"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「包子 (bāozi)」的意思是？",
-      "options": [
-        "steamed buns with meat stuffing filling",
-        "noodles",
-        "dumplings",
-        "toast"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「大 (dà)」的意思是？",
-      "options": [
-        "small",
-        "large",
-        "medium",
-        "short"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「中 (zhōng)」的意思是？",
-      "options": [
-        "large",
-        "small",
-        "medium",
-        "old"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「小 (xiǎo)」的意思是？",
-      "options": [
-        "big",
-        "tall",
-        "wide",
-        "small"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「幫 (bāng)」的意思是？",
-      "options": [
-        "for",
-        "from",
-        "without",
-        "behind"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「微波 (wéibō)」的意思是？",
-      "options": [
-        "to boil",
-        "to microwave",
-        "to fry",
-        "to steam"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「百 (bǎi)」的意思是？",
-      "options": [
-        "ten",
-        "thousand",
-        "hundred",
-        "ten thousand"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「塊 (kuài)」的意思是？",
-      "options": [
-        "minute",
-        "kilogram",
-        "hour",
-        "measure word for Chinese money"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「好的 (hǎode)」的意思是？",
-      "options": [
-        "OK",
-        "No",
-        "Wait",
-        "Sorry"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「外帶 (wàidài)」的意思是？",
-      "options": [
-        "for here",
-        "take out, to go",
-        "delivery",
-        "reservation"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「內用 (nèiyòng)」的意思是？",
-      "options": [
-        "take out",
-        "sold out",
-        "for here",
-        "discount"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「支 (zhī)」的意思是？",
-      "options": [
-        "houses",
-        "books",
-        "cities",
-        "measure word for cell phones"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「新 (xīn)」的意思是？",
-      "options": [
-        "new",
-        "old",
-        "cheap",
-        "dirty"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「手機 (shǒujī)」的意思是？",
-      "options": [
-        "computer",
-        "cell phone",
-        "camera",
-        "TV"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「太 (tài)」的意思是？",
-      "options": [
-        "not at all",
-        "seldom",
-        "too",
-        "almost"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「舊 (jiù)」的意思是？",
-      "options": [
-        "new",
-        "fast",
-        "clean",
-        "old"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「了 (le)」的意思是？",
-      "options": [
-        "sentence-final particle indicating the speaker's sense of certainty",
-        "question",
-        "negation",
-        "comparison"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「種 (zhǒng)」的意思是？",
-      "options": [
-        "price",
-        "kind, type",
-        "color",
-        "place"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「能 (néng)」的意思是？",
-      "options": [
-        "must not",
-        "used to",
-        "can, be able to",
-        "never"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「上網 (shàngwǎng)」的意思是？",
-      "options": [
-        "to sleep",
-        "to shop",
-        "to call",
-        "to access the internet, to use the internet"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「那 (nà)」的意思是？",
-      "options": [
-        "that",
-        "this",
-        "which",
-        "here"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「貴 (guì)」的意思是？",
-      "options": [
-        "cheap",
-        "expensive",
-        "light",
-        "sweet"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「賣 (mài)」的意思是？",
-      "options": [
-        "to buy",
-        "to pay",
-        "to sell",
-        "to count"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「便宜 (piányí)」的意思是？",
-      "options": [
-        "expensive",
-        "rare",
-        "heavy",
-        "cheap, inexpensive"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「要 (yào)」的意思是？",
-      "options": [
-        "to take, to require",
-        "to sell",
-        "to borrow",
-        "to finish"
-      ],
-      "correctIndex": 0,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「萬 (wàn)」的意思是？",
-      "options": [
-        "thousand",
-        "ten thousand",
-        "hundred",
-        "million"
-      ],
-      "correctIndex": 1,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「千 (qiān)」的意思是？",
-      "options": [
-        "hundred",
-        "ten",
-        "thousand",
-        "ten thousand"
-      ],
-      "correctIndex": 2,
-      "reward": 15
-    },
-    {
-      "question": "【L4】「為什麼 (wèishénme)」的意思是？",
-      "options": [
-        "when",
-        "where",
-        "who",
-        "why"
-      ],
-      "correctIndex": 3,
-      "reward": 15
-    },
-    {
-      "question": "【L5】「牛肉 (niúròu)」的意思是？",
-      "options": [
-        "beef",
-        "pork",
-        "chicken",
-        "fish"
-      ],
-      "correctIndex": 0,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「麵 (miàn)」的意思是？",
-      "options": [
-        "rice",
-        "noodles",
-        "bread",
-        "soup"
-      ],
-      "correctIndex": 1,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「真 (zhēn)」的意思是？",
-      "options": [
-        "fake",
-        "hardly",
-        "really",
-        "never"
-      ],
-      "correctIndex": 2,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「好吃 (hǎochī)」的意思是？",
-      "options": [
-        "spicy",
-        "sour",
-        "cold",
-        "delicious"
-      ],
-      "correctIndex": 3,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「說 (shuō)」的意思是？",
-      "options": [
-        "say",
-        "to listen",
-        "to write",
-        "to read"
-      ],
-      "correctIndex": 0,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「少 (shǎo)」的意思是？",
-      "options": [
-        "many",
-        "few in number",
-        "tall",
-        "wide"
-      ],
-      "correctIndex": 1,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「有名 (yǒumíng)」的意思是？",
-      "options": [
-        "unknown",
-        "crowded",
-        "well known, famous",
-        "quiet"
-      ],
-      "correctIndex": 2,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「小吃 (xiǎochī)」的意思是？",
-      "options": [
-        "formal dinner",
-        "dessert",
-        "breakfast",
-        "light repeat, snack"
-      ],
-      "correctIndex": 3,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「最 (zuì)」的意思是？",
-      "options": [
-        "most",
-        "least",
-        "also",
-        "not"
-      ],
-      "correctIndex": 0,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「湯 (tāng)」的意思是？",
-      "options": [
-        "tea",
-        "soup, broth",
-        "sauce",
-        "ice"
-      ],
-      "correctIndex": 1,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「這麼 (zhème)」的意思是？",
-      "options": [
-        "never",
-        "rarely",
-        "so",
-        "already"
-      ],
-      "correctIndex": 2,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「知道 (zhīdào)」的意思是？",
-      "options": [
-        "to forget",
-        "to ask",
-        "to guess",
-        "to know"
-      ],
-      "correctIndex": 3,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「家 (jiā)」的意思是？",
-      "options": [
-        "measure word for restaurants, shops, etc.",
-        "cars",
-        "books",
-        "days"
-      ],
-      "correctIndex": 0,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「店 (diàn)」的意思是？",
-      "options": [
-        "park",
-        "shop, store",
-        "school",
-        "station"
-      ],
-      "correctIndex": 1,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「一定 (yídìng)」的意思是？",
-      "options": [
-        "maybe",
-        "rarely",
-        "really must, definitely",
-        "never"
-      ],
-      "correctIndex": 2,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「點 (diǎn)」的意思是？",
-      "options": [
-        "to pay",
-        "to clean",
-        "to cook",
-        "to order (meals)"
-      ],
-      "correctIndex": 3,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「碗 (wǎn)」的意思是？",
-      "options": [
-        "a bowl of",
-        "a cup of",
-        "a piece of",
-        "a bottle of"
-      ],
-      "correctIndex": 0,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「是啊 (shì a)」的意思是？",
-      "options": [
-        "No way",
-        "That's right.",
-        "I don't know",
-        "Too bad"
-      ],
-      "correctIndex": 1,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「小籠包 (xiǎolóngbāo)」的意思是？",
-      "options": [
-        "stinky tofu",
-        "beef noodles",
-        "xiaolongbao, e.g., small meat and cabbage-filled steamed buns",
-        "fried rice"
-      ],
-      "correctIndex": 2,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「臭豆腐 (chòu dòufǔ)」的意思是？",
-      "options": [
-        "mango cake",
-        "hot pot",
-        "egg roll",
-        "stinky tofu (fermented tofu)"
-      ],
-      "correctIndex": 3,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「太好了 (tài hǎo le)」的意思是？",
-      "options": [
-        "Excellent. Great.",
-        "Too bad",
-        "So expensive",
-        "No problem"
-      ],
-      "correctIndex": 0,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「昨天 (zuótiān)」的意思是？",
-      "options": [
-        "tomorrow",
-        "yesterday",
-        "today",
-        "next year"
-      ],
-      "correctIndex": 1,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「餐廳 (cāntīng)」的意思是？",
-      "options": [
-        "library",
-        "bank",
-        "restaurant",
-        "hotel"
-      ],
-      "correctIndex": 2,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「可是 (kěshì)」的意思是？",
-      "options": [
-        "and",
-        "because",
-        "therefore",
-        "but, however"
-      ],
-      "correctIndex": 3,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「辣 (là)」的意思是？",
-      "options": [
-        "hot (spicy)",
-        "sweet",
-        "sour",
-        "salty"
-      ],
-      "correctIndex": 0,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「怕 (pà)」的意思是？",
-      "options": [
-        "to love",
-        "(here) to not like, to fear",
-        "to crave",
-        "to share"
-      ],
-      "correctIndex": 1,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「所以 (suǒyǐ)」的意思是？",
-      "options": [
-        "because",
-        "although",
-        "therefore, so",
-        "or"
-      ],
-      "correctIndex": 2,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「自己 (zìjǐ)」的意思是？",
-      "options": [
-        "others",
-        "everyone",
-        "someone",
-        "self"
-      ],
-      "correctIndex": 3,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「做飯 (zuòfàn)」的意思是？",
-      "options": [
-        "to cook",
-        "to eat out",
-        "to wash dishes",
-        "to order"
-      ],
-      "correctIndex": 0,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「得 (de)」的意思是？",
-      "options": [
-        "question word",
-        "complement marker",
-        "pronoun",
-        "number"
-      ],
-      "correctIndex": 1,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「會 (huì)」的意思是？",
-      "options": [
-        "must not",
-        "never",
-        "to be able to, can",
-        "already"
-      ],
-      "correctIndex": 2,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「甜點 (tiándiǎn)」的意思是？",
-      "options": [
-        "soup",
-        "noodles",
-        "salad",
-        "dessert"
-      ],
-      "correctIndex": 3,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「不錯 (búcuò)」的意思是？",
-      "options": [
-        "not bad",
-        "terrible",
-        "too spicy",
-        "too far"
-      ],
-      "correctIndex": 0,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「可以 (kěyǐ)」的意思是？",
-      "options": [
-        "never",
-        "could (possibility)",
-        "already",
-        "must not"
-      ],
-      "correctIndex": 1,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「教 (jiāo)」的意思是？",
-      "options": [
-        "to learn",
-        "to copy",
-        "to teach",
-        "to forget"
-      ],
-      "correctIndex": 2,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「到 (dào)」的意思是？",
-      "options": [
-        "from",
-        "without",
-        "inside",
-        "to"
-      ],
-      "correctIndex": 3,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「有一點 (yǒu yì diǎn)」的意思是？",
-      "options": [
-        "a little",
-        "a lot",
-        "not at all",
-        "completely"
-      ],
-      "correctIndex": 0,
-      "reward": 20
-    },
-    {
-      "question": "【L5】「不好 (bù hǎo)」的意思是？",
-      "options": [
-        "very good",
-        "not well",
-        "so fun",
-        "delicious"
-      ],
-      "correctIndex": 1,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「他們 (tāmen)」的意思是？",
-      "options": [
-        "we",
-        "you all",
-        "they (used for people only)",
-        "I"
-      ],
-      "correctIndex": 2,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「學校 (xuéxiào)」的意思是？",
-      "options": [
-        "hospital",
-        "bank",
-        "market",
-        "school"
-      ],
-      "correctIndex": 3,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「在 (zài)」的意思是？",
-      "options": [
-        "to be located at",
-        "to leave",
-        "to arrive",
-        "to move"
-      ],
-      "correctIndex": 0,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「山上 (shānshàng)」的意思是？",
-      "options": [
-        "by the sea",
-        "on a mountain, in the mountains",
-        "under the bridge",
-        "downtown"
-      ],
-      "correctIndex": 1,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「哪裡 (nǎlǐ)」的意思是？",
-      "options": [
-        "who",
-        "when",
-        "where",
-        "how"
-      ],
-      "correctIndex": 2,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「遠 (yuǎn)」的意思是？",
-      "options": [
-        "near",
-        "high",
-        "low",
-        "far"
-      ],
-      "correctIndex": 3,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「那裡 (nàlǐ)」的意思是？",
-      "options": [
-        "that place, there",
-        "here",
-        "inside",
-        "above"
-      ],
-      "correctIndex": 0,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「風景 (fēngjǐng)」的意思是？",
-      "options": [
-        "weather",
-        "scenery, landscapes",
-        "traffic",
-        "history"
-      ],
-      "correctIndex": 1,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「美 (měi)」的意思是？",
-      "options": [
-        "ugly",
-        "noisy",
-        "beautiful",
-        "crowded"
-      ],
-      "correctIndex": 2,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「前面 (qiánmiàn)」的意思是？",
-      "options": [
-        "back",
-        "left",
-        "right",
-        "front"
-      ],
-      "correctIndex": 3,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「海 (hǎi)」的意思是？",
-      "options": [
-        "ocean",
-        "mountain",
-        "river",
-        "forest"
-      ],
-      "correctIndex": 0,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「後面 (hòumiàn)」的意思是？",
-      "options": [
-        "front",
-        "back",
-        "upstairs",
-        "outside"
-      ],
-      "correctIndex": 1,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「山 (shān)」的意思是？",
-      "options": [
-        "ocean",
-        "island",
-        "mountain",
-        "lake"
-      ],
-      "correctIndex": 2,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「真的 (zhēn de)」的意思是？",
-      "options": [
-        "maybe",
-        "fake",
-        "rarely",
-        "really, truly"
-      ],
-      "correctIndex": 3,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「地方 (dìfāng)」的意思是？",
-      "options": [
-        "place",
-        "time",
-        "reason",
-        "person"
-      ],
-      "correctIndex": 0,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「現在 (xiànzài)」的意思是？",
-      "options": [
-        "yesterday",
-        "now",
-        "tomorrow",
-        "later"
-      ],
-      "correctIndex": 1,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「附近 (fùjìn)」的意思是？",
-      "options": [
-        "far away",
-        "abroad",
-        "vicinity, near",
-        "inside"
-      ],
-      "correctIndex": 2,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「樓下 (lóuxià)」的意思是？",
-      "options": [
-        "upstairs",
-        "balcony",
-        "roof",
-        "downstairs"
-      ],
-      "correctIndex": 3,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「找 (zhǎo)」的意思是？",
-      "options": [
-        "to meet, to see",
-        "to lose",
-        "to avoid",
-        "to leave"
-      ],
-      "correctIndex": 0,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「朋友 (péngyǒu)」的意思是？",
-      "options": [
-        "stranger",
-        "friend",
-        "boss",
-        "neighbor"
-      ],
-      "correctIndex": 1,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「上課 (shàngkè)」的意思是？",
-      "options": [
-        "to take a break",
-        "to graduate",
-        "to go to class",
-        "to skip class"
-      ],
-      "correctIndex": 2,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「聽說 (tīngshuō)」的意思是？",
-      "options": [
-        "promise that",
-        "doubt that",
-        "forget that",
-        "hear that"
-      ],
-      "correctIndex": 3,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「近 (jìn)」的意思是？",
-      "options": [
-        "near",
-        "far",
-        "wide",
-        "deep"
-      ],
-      "correctIndex": 0,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「方便 (fāngbiàn)」的意思是？",
-      "options": [
-        "inconvenient",
-        "convenient",
-        "expensive",
-        "slow"
-      ],
-      "correctIndex": 1,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「這裡 (zhèlǐ)」的意思是？",
-      "options": [
-        "there",
-        "everywhere",
-        "here, this place",
-        "nowhere"
-      ],
-      "correctIndex": 2,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「學生 (xuéshēng)」的意思是？",
-      "options": [
-        "teacher",
-        "principal",
-        "guard",
-        "student"
-      ],
-      "correctIndex": 3,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「東西 (dōngxi)」的意思是？",
-      "options": [
-        "things, stuff",
-        "direction",
-        "weather",
-        "price"
-      ],
-      "correctIndex": 0,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「外面 (wàimiàn)」的意思是？",
-      "options": [
-        "inside",
-        "outside",
-        "above",
-        "below"
-      ],
-      "correctIndex": 1,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「裡面 (lǐmiàn)」的意思是？",
-      "options": [
-        "outside",
-        "next to",
-        "inside",
-        "behind"
-      ],
-      "correctIndex": 2,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「商店 (shāngdiàn)」的意思是？",
-      "options": [
-        "museum",
-        "park",
-        "gym",
-        "store, shop"
-      ],
-      "correctIndex": 3,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「吃飯 (chīfàn)」的意思是？",
-      "options": [
-        "to have a meal",
-        "to drink tea",
-        "to cook",
-        "to sleep"
-      ],
-      "correctIndex": 0,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「宿舍 (sùshè)」的意思是？",
-      "options": [
-        "cafeteria",
-        "dormitory",
-        "office",
-        "lab"
-      ],
-      "correctIndex": 1,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「樓 (lóu)」的意思是？",
-      "options": [
-        "street",
-        "bridge",
-        "a storey, a floor",
-        "gate"
-      ],
-      "correctIndex": 2,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「棟 (dòng)」的意思是？",
-      "options": [
-        "for cups",
-        "for books",
-        "for animals",
-        "measure word for buildings"
-      ],
-      "correctIndex": 3,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「大樓 (dàlóu)」的意思是？",
-      "options": [
-        "a multi-storey building",
-        "small hut",
-        "parking lot",
-        "garden"
-      ],
-      "correctIndex": 0,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「圖書館 (túshūguǎn)」的意思是？",
-      "options": [
-        "museum",
-        "library",
-        "theater",
-        "stadium"
-      ],
-      "correctIndex": 1,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「旁邊 (pángbiān)」的意思是？",
-      "options": [
-        "under",
-        "far from",
-        "(by the) side, next to",
-        "inside"
-      ],
-      "correctIndex": 2,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「教室 (jiàoshì)」的意思是？",
-      "options": [
-        "restroom",
-        "dormitory",
-        "lobby",
-        "classroom"
-      ],
-      "correctIndex": 3,
-      "reward": 20
-    },
-    {
-      "question": "【L6】「游泳池 (yóuyǒngchí)」的意思是？",
-      "options": [
-        "swimming pool",
-        "basketball court",
-        "train station",
-        "tea house"
-      ],
-      "correctIndex": 0,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「點 (diǎn)」的意思是？",
-      "options": [
-        "minute",
-        "o'clock",
-        "week",
-        "month"
-      ],
-      "correctIndex": 1,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「KTV (KTV)」的意思是？",
-      "options": [
-        "cinema",
-        "museum",
-        "Karaoke",
-        "gym"
-      ],
-      "correctIndex": 2,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「唱歌 (chànggē)」的意思是？",
-      "options": [
-        "to dance",
-        "to draw",
-        "to run",
-        "to sing"
-      ],
-      "correctIndex": 3,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「分 (fēn)」的意思是？",
-      "options": [
-        "minute",
-        "hour",
-        "year",
-        "day"
-      ],
-      "correctIndex": 0,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「見面 (jiànmiàn)」的意思是？",
-      "options": [
-        "to say goodbye",
-        "meet",
-        "to call",
-        "to miss"
-      ],
-      "correctIndex": 1,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「從 (cóng)」的意思是？",
-      "options": [
-        "to",
-        "until",
-        "from",
-        "with"
-      ],
-      "correctIndex": 2,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「中午 (zhōngwǔ)」的意思是？",
-      "options": [
-        "midnight",
-        "evening",
-        "dawn",
-        "noon"
-      ],
-      "correctIndex": 3,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「得 (děi)」的意思是？",
-      "options": [
-        "to have to, must",
-        "may not",
-        "can",
-        "used to"
-      ],
-      "correctIndex": 0,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「銀行 (yínháng)」的意思是？",
-      "options": [
-        "post office",
-        "bank",
-        "hospital",
-        "school"
-      ],
-      "correctIndex": 1,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「時候 (shíhòu)」的意思是？",
-      "options": [
-        "place",
-        "reason",
-        "when",
-        "person"
-      ],
-      "correctIndex": 2,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「後天 (hòutiān)」的意思是？",
-      "options": [
-        "yesterday",
-        "tonight",
-        "last week",
-        "the day after tomorrow"
-      ],
-      "correctIndex": 3,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「下次 (xiàcì)」的意思是？",
-      "options": [
-        "next time",
-        "last time",
-        "this time",
-        "never"
-      ],
-      "correctIndex": 0,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「沒問題 (méi wèntí)」的意思是？",
-      "options": [
-        "Big trouble",
-        "No problem.",
-        "Too late",
-        "No way"
-      ],
-      "correctIndex": 1,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「對了 (duìle)」的意思是？",
-      "options": [
-        "wrong",
-        "sorry",
-        "by the way",
-        "goodbye"
-      ],
-      "correctIndex": 2,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「有空 (yǒu kòng)」的意思是？",
-      "options": [
-        "to be busy",
-        "to be tired",
-        "to be late",
-        "to have free time"
-      ],
-      "correctIndex": 3,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「再見 (zàijiàn)」的意思是？",
-      "options": [
-        "goodbye.",
-        "hello",
-        "thank you",
-        "welcome"
-      ],
-      "correctIndex": 0,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「在 (zài)」的意思是？",
-      "options": [
-        "already finished",
-        "progressive aspect verb; in the process of doing something",
-        "will do",
-        "never did"
-      ],
-      "correctIndex": 1,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「午餐 (wǔcān)」的意思是？",
-      "options": [
-        "breakfast",
-        "dinner",
-        "lunch",
-        "snack"
-      ],
-      "correctIndex": 2,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「剛 (gāng)」的意思是？",
-      "options": [
-        "later",
-        "always",
-        "soon",
-        "just now"
-      ],
-      "correctIndex": 3,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「下課 (xiàkè)」的意思是？",
-      "options": [
-        "to finish class",
-        "to start class",
-        "to take notes",
-        "to ask"
-      ],
-      "correctIndex": 0,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「下午 (xiàwǔ)」的意思是？",
-      "options": [
-        "morning",
-        "afternoon",
-        "midnight",
-        "noon"
-      ],
-      "correctIndex": 1,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「半 (bàn)」的意思是？",
-      "options": [
-        "quarter",
-        "full",
-        "half",
-        "zero"
-      ],
-      "correctIndex": 2,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「比賽 (bǐsài)」的意思是？",
-      "options": [
-        "homework",
-        "vacation",
-        "meeting",
-        "game, competition"
-      ],
-      "correctIndex": 3,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「結束 (jiéshù)」的意思是？",
-      "options": [
-        "to finish",
-        "to begin",
-        "to continue",
-        "to prepare"
-      ],
-      "correctIndex": 0,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「最近 (zuìjìn)」的意思是？",
-      "options": [
-        "long ago",
-        "recently, lately",
-        "next year",
-        "never"
-      ],
-      "correctIndex": 1,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「忙 (máng)」的意思是？",
-      "options": [
-        "free",
-        "bored",
-        "busy",
-        "happy"
-      ],
-      "correctIndex": 2,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「每 (měi)」的意思是？",
-      "options": [
-        "some",
-        "no",
-        "one",
-        "every, each"
-      ],
-      "correctIndex": 3,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「天 (tiān)」的意思是？",
-      "options": [
-        "Measure word for day",
-        "month",
-        "year",
-        "week"
-      ],
-      "correctIndex": 0,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「書法 (shūfǎ)」的意思是？",
-      "options": [
-        "painting",
-        "calligraphy",
-        "photography",
-        "music"
-      ],
-      "correctIndex": 1,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「課 (kè)」的意思是？",
-      "options": [
-        "exam",
-        "book",
-        "class",
-        "teacher"
-      ],
-      "correctIndex": 2,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「開始 (kāishǐ)」的意思是？",
-      "options": [
-        "to end",
-        "to cancel",
-        "to rest",
-        "to begin, to start"
-      ],
-      "correctIndex": 3,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「字 (zì)」的意思是？",
-      "options": [
-        "character",
-        "sentence",
-        "book",
-        "sound"
-      ],
-      "correctIndex": 0,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「寫 (xiě)」的意思是？",
-      "options": [
-        "to read",
-        "to write",
-        "to speak",
-        "to erase"
-      ],
-      "correctIndex": 1,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「可以 (kěyǐ)」的意思是？",
-      "options": [
-        "must not",
-        "already",
-        "may (permission)",
-        "never"
-      ],
-      "correctIndex": 2,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「問 (wèn)」的意思是？",
-      "options": [
-        "to answer",
-        "to shout",
-        "to listen",
-        "to ask"
-      ],
-      "correctIndex": 3,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「等一下 (děng yíxià)」的意思是？",
-      "options": [
-        "later",
-        "go now",
-        "already done",
-        "never mind"
-      ],
-      "correctIndex": 0,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「有事 (yǒu shì)」的意思是？",
-      "options": [
-        "nothing to do",
-        "to be busy; to be engaged",
-        "to be free",
-        "to be asleep"
-      ],
-      "correctIndex": 1,
-      "reward": 20
-    },
-    {
-      "question": "【L7】「有意思 (yǒu yìsi)」的意思是？",
-      "options": [
-        "boring",
-        "difficult",
-        "to be interesting, to be fun",
-        "sad"
-      ],
-      "correctIndex": 2,
-      "reward": 20
-    },
-    {
-      "question": "【L8】「坐 (zuò)」的意思是？",
-      "options": [
-        "to walk",
-        "to park",
-        "to repair",
-        "to take by, to travel by"
-      ],
-      "correctIndex": 3,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「火車 (huǒchē)」的意思是？",
-      "options": [
-        "train",
-        "bus",
-        "taxi",
-        "airplane"
-      ],
-      "correctIndex": 0,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「跟 (gēn)」的意思是？",
-      "options": [
-        "without",
-        "with",
-        "toward",
-        "behind"
-      ],
-      "correctIndex": 1,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「玩 (wán)」的意思是？",
-      "options": [
-        "to work",
-        "to study",
-        "to have fun",
-        "to cry"
-      ],
-      "correctIndex": 2,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「怎麼 (zěnme)」的意思是？",
-      "options": [
-        "who",
-        "when",
-        "why",
-        "how"
-      ],
-      "correctIndex": 3,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「慢 (màn)」的意思是？",
-      "options": [
-        "slow",
-        "fast",
-        "early",
-        "far"
-      ],
-      "correctIndex": 0,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「鐘頭 (zhōngtóu)」的意思是？",
-      "options": [
-        "minute",
-        "hour",
-        "second",
-        "day"
-      ],
-      "correctIndex": 1,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「比較 (bǐjiào)」的意思是？",
-      "options": [
-        "least",
-        "never",
-        "(comparatively) more",
-        "opposite"
-      ],
-      "correctIndex": 2,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「快 (kuài)」的意思是？",
-      "options": [
-        "slow",
-        "late",
-        "heavy",
-        "fast"
-      ],
-      "correctIndex": 3,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「車票 (chē piào)」的意思是？",
-      "options": [
-        "(train, bus) ticket",
-        "station",
-        "driver",
-        "platform"
-      ],
-      "correctIndex": 0,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「非常 (fēicháng)」的意思是？",
-      "options": [
-        "barely",
-        "very",
-        "not at all",
-        "sometimes"
-      ],
-      "correctIndex": 1,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「但是 (dànshì)」的意思是？",
-      "options": [
-        "so",
-        "because",
-        "but, however",
-        "and"
-      ],
-      "correctIndex": 2,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「又 (yòu)」的意思是？",
-      "options": [
-        "neither…nor…",
-        "if…then…",
-        "from…to…",
-        "both…and…"
-      ],
-      "correctIndex": 3,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「舒服 (shūfú)」的意思是？",
-      "options": [
-        "comfortable",
-        "uncomfortable",
-        "crowded",
-        "noisy"
-      ],
-      "correctIndex": 0,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「站 (zhàn)」的意思是？",
-      "options": [
-        "ticket",
-        "station",
-        "seat",
-        "luggage"
-      ],
-      "correctIndex": 1,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「或是 (huòshì)」的意思是？",
-      "options": [
-        "and",
-        "but",
-        "or",
-        "yet"
-      ],
-      "correctIndex": 2,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「高鐵 (Gāotiě)」的意思是？",
-      "options": [
-        "MRT",
-        "ferry",
-        "cable car",
-        "High Speed Rail (HSR)"
-      ],
-      "correctIndex": 3,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「網路上 (wǎnglùshàng)」的意思是？",
-      "options": [
-        "on the Internet",
-        "in the bookstore",
-        "at the station",
-        "in the park"
-      ],
-      "correctIndex": 0,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「便利商店 (biànlìshāngdiàn)」的意思是？",
-      "options": [
-        "department store",
-        "convenient store",
-        "night market",
-        "library"
-      ],
-      "correctIndex": 1,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「同學 (tóngxué)」的意思是？",
-      "options": [
-        "teacher",
-        "boss",
-        "classmate",
-        "parent"
-      ],
-      "correctIndex": 2,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「參觀 (cānguān)」的意思是？",
-      "options": [
-        "to buy",
-        "to build",
-        "to rent",
-        "to visit (an institution)"
-      ],
-      "correctIndex": 3,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「古代 (gǔdài)」的意思是？",
-      "options": [
-        "ancient times",
-        "modern times",
-        "future",
-        "weekend"
-      ],
-      "correctIndex": 0,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「騎 (qí)」的意思是？",
-      "options": [
-        "to drive",
-        "to ride",
-        "to fly",
-        "to sail"
-      ],
-      "correctIndex": 1,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「機車 (jīchē)」的意思是？",
-      "options": [
-        "bicycle",
-        "subway",
-        "motorcycle, scooter",
-        "truck"
-      ],
-      "correctIndex": 2,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「載 (zài)」的意思是？",
-      "options": [
-        "to wait for",
-        "to drop off",
-        "to wash",
-        "to give someone a ride (on/ in a ve-hicle, e.g. motorcycle, bicycle or car)"
-      ],
-      "correctIndex": 3,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「捷運 (jiéyùn)」的意思是？",
-      "options": [
-        "Mass Rapid Transit (MRT)",
-        "bus",
-        "train",
-        "taxi"
-      ],
-      "correctIndex": 0,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「比 (bǐ)」的意思是？",
-      "options": [
-        "same as",
-        "(more…) than",
-        "different from",
-        "inside"
-      ],
-      "correctIndex": 1,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「故宮博物院（故宮） (Gùgōng Bówùyuàn)」的意思是？",
-      "options": [
-        "Taipei 101",
-        "Night Market",
-        "National Palace Museum",
-        "Botanical Garden"
-      ],
-      "correctIndex": 2,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「公共汽車（公車） (gōnggòng qìchē)」的意思是？",
-      "options": [
-        "taxi",
-        "train",
-        "plane",
-        "bus"
-      ],
-      "correctIndex": 3,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「不行 (bù xíng)」的意思是？",
-      "options": [
-        "will not do",
-        "OK",
-        "very good",
-        "no problem"
-      ],
-      "correctIndex": 0,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「計程車 (jìchéngchē)」的意思是？",
-      "options": [
-        "bus",
-        "taxi",
-        "MRT",
-        "ferry"
-      ],
-      "correctIndex": 1,
-      "reward": 25
-    },
-    {
-      "question": "【L8】「差不多 (chābùduō)」的意思是？",
-      "options": [
-        "completely different",
-        "much more",
-        "about the same",
-        "not at all"
-      ],
-      "correctIndex": 2,
-      "reward": 25
-    },
-    {
-      "question": "【L9】「星期＋ number (xīngqí)」的意思是？",
-      "options": [
-        "month",
-        "year",
-        "season",
-        "week"
-      ],
-      "correctIndex": 3,
-      "reward": 25
-    },
-    {
-      "question": "【L9】「回國 (huíguó)」的意思是？",
-      "options": [
-        "to return to one’s country",
-        "to go abroad",
-        "to travel locally",
-        "to move"
-      ],
-      "correctIndex": 0,
-      "reward": 25
-    },
-    {
-      "question": "【L9】「打算 (dǎsuàn)」的意思是？",
-      "options": [
-        "to forget",
-        "to plan to",
-        "to regret",
-        "to refuse"
-      ],
-      "correctIndex": 1,
-      "reward": 25
-    },
-    {
-      "question": "【L9】「電視 (diànshì)」的意思是？",
-      "options": [
-        "radio",
-        "newspaper",
-        "TV",
-        "magazine"
-      ],
-      "correctIndex": 2,
-      "reward": 25
-    },
-    {
-      "question": "【L9】「影片 (yǐngpiàn)」的意思是？",
-      "options": [
-        "photo",
-        "song",
-        "book",
-        "film"
-      ],
-      "correctIndex": 3,
-      "reward": 25
-    },
-    {
-      "question": "【L9】「旅行 (lǚxíng)」的意思是？",
-      "options": [
-        "to travel",
-        "to work",
-        "to sleep",
-        "to cook"
-      ],
-      "correctIndex": 0,
-      "reward": 25
-    },
-    {
-      "question": "【L9】「功課 (gōngkè)」的意思是？",
-      "options": [
-        "salary",
-        "homework",
-        "ticket",
-        "luggage"
-      ],
-      "correctIndex": 1,
-      "reward": 25
-    },
-    {
-      "question": "【L9】「出去 (chūqù)」的意思是？",
-      "options": [
-        "to come in",
-        "to stay home",
-        "to go out",
-        "to return"
-      ],
-      "correctIndex": 2,
-      "reward": 25
-    },
-    {
-      "question": "【L9】「大概 (dàgài)」的意思是？",
-      "options": [
-        "exactly",
-        "never",
-        "certainly",
-        "approximately, about, probably"
-      ],
-      "correctIndex": 3,
-      "reward": 25
-    },
-    {
-      "question": "【L9】「放假 (fàngjià)」的意思是？",
-      "options": [
-        "to have a holiday",
-        "to take an exam",
-        "to work overtime",
-        "to start class"
-      ],
-      "correctIndex": 0,
-      "reward": 25
-    },
-    {
-      "question": "【L9】「下個星期 (xiàge xīngqí)」的意思是？",
-      "options": [
-        "last week",
-        "next week",
-        "this week",
-        "every week"
-      ],
-      "correctIndex": 1,
-      "reward": 25
-    },
-    {
-      "question": "【L9】「有時候 (yǒushíhòu)」的意思是？",
-      "options": [
-        "always",
-        "never",
-        "sometimes",
-        "everyday"
-      ],
-      "correctIndex": 2,
-      "reward": 25
-    },
-    {
-      "question": "【L9】「多久 (duō jiǔ)」的意思是？",
-      "options": [
-        "how much",
-        "how many",
-        "how old",
-        "how long"
-      ],
-      "correctIndex": 3,
-      "reward": 25
-    },
-    {
-      "question": "【L9】「女＋ noun (nǚ)」的意思是？",
-      "options": [
-        "girl-, female-",
-        "boy",
-        "old",
-        "young"
-      ],
-      "correctIndex": 0,
-      "reward": 25
-    },
-    {
-      "question": "【L9】「number ＋月 (yuè)」的意思是？",
-      "options": [
-        "day",
-        "month of a year",
-        "year",
-        "hour"
-      ],
-      "correctIndex": 1,
-      "reward": 25
-    },
-    {
-      "question": "【L9】「number ＋號 (hào)」的意思是？",
-      "options": [
-        "month",
-        "week",
-        "date, day of a month",
-        "year"
-      ],
-      "correctIndex": 2,
-      "reward": 25
-    },
-    {
-      "question": "【L9】「帶 (dài)」的意思是？",
-      "options": [
-        "to leave behind",
-        "to sell",
-        "to throw",
-        "to take"
-      ],
-      "correctIndex": 3,
-      "reward": 25
-    },
-    {
-      "question": "【L9】「她 (tā)」的意思是？",
-      "options": [
-        "she, her",
-        "he, him",
-        "it",
-        "they"
-      ],
-      "correctIndex": 0,
-      "reward": 25
-    },
-    {
-      "question": "【L9】「還 (hái)」的意思是？",
-      "options": [
-        "no longer",
-        "still, additionally",
-        "already",
-        "never"
-      ],
-      "correctIndex": 1,
-      "reward": 25
-    },
-    {
-      "question": "【L9】「建議 (jiànyì)」的意思是？",
-      "options": [
-        "complaint",
-        "order",
-        "suggestion",
-        "question"
-      ],
-      "correctIndex": 2,
-      "reward": 25
-    },
-    {
-      "question": "【L9】「夜市 (yèshì)」的意思是？",
-      "options": [
-        "tea house",
-        "museum",
-        "bank",
-        "night market"
-      ],
-      "correctIndex": 3,
-      "reward": 25
-    },
-    {
-      "question": "【L9】「應該 (yīnggāi)」的意思是？",
-      "options": [
-        "should",
-        "must not",
-        "cannot",
-        "never"
-      ],
-      "correctIndex": 0,
-      "reward": 25
-    },
-    {
-      "question": "【L9】「逛 (guàng)」的意思是？",
-      "options": [
-        "to hurry",
-        "to wander around , to look around",
-        "to sleep",
-        "to buy"
-      ],
-      "correctIndex": 1,
-      "reward": 25
-    },
-    {
-      "question": "【L9】「特別 (tèbié)」的意思是？",
-      "options": [
-        "ordinary",
-        "boring",
-        "special",
-        "cheap"
-      ],
-      "correctIndex": 2,
-      "reward": 25
-    },
-    {
-      "question": "【L9】「茶館 (cháguǎn)」的意思是？",
-      "options": [
-        "coffee shop",
-        "bakery",
-        "bar",
-        "tea house"
-      ],
-      "correctIndex": 3,
-      "reward": 25
-    },
-    {
-      "question": "【L9】「決定 (juédìng)」的意思是？",
-      "options": [
-        "to decide",
-        "to hesitate",
-        "to forget",
-        "to cancel"
-      ],
-      "correctIndex": 0,
-      "reward": 25
-    },
-    {
-      "question": "【L9】「要是 (yàoshì)」的意思是？",
-      "options": [
-        "because",
-        "if",
-        "although",
-        "unless"
-      ],
-      "correctIndex": 1,
-      "reward": 25
-    },
-    {
-      "question": "【L9】「就 (jiù)」的意思是？",
-      "options": [
-        "not yet",
-        "never",
-        "then",
-        "instead"
-      ],
-      "correctIndex": 2,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「水果 (shuǐguǒ)」的意思是？",
-      "options": [
-        "vegetables",
-        "meat",
-        "snacks",
-        "fruit"
-      ],
-      "correctIndex": 3,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「黃色 (huángsè)」的意思是？",
-      "options": [
-        "yellow",
-        "red",
-        "blue",
-        "green"
-      ],
-      "correctIndex": 0,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「芒果 (mángguǒ)」的意思是？",
-      "options": [
-        "watermelon",
-        "mango",
-        "apple",
-        "banana"
-      ],
-      "correctIndex": 1,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「給 (gěi)」的意思是？",
-      "options": [
-        "to take",
-        "to hide",
-        "to give",
-        "to borrow"
-      ],
-      "correctIndex": 2,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「塊 (kuài)」的意思是？",
-      "options": [
-        "bottle",
-        "bowl",
-        "pair",
-        "measure word for pieces of food(e.g. meat, cake)"
-      ],
-      "correctIndex": 3,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「香 (xiāng)」的意思是？",
-      "options": [
-        "fragrant",
-        "smelly",
-        "sour",
-        "bitter"
-      ],
-      "correctIndex": 0,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「甜 (tián)」的意思是？",
-      "options": [
-        "sour",
-        "sweet (taste)",
-        "spicy",
-        "salty"
-      ],
-      "correctIndex": 1,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「紅色 (hóngsè)」的意思是？",
-      "options": [
-        "yellow",
-        "blue",
-        "red",
-        "black"
-      ],
-      "correctIndex": 2,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「西瓜 (xīguā)」的意思是？",
-      "options": [
-        "mango",
-        "grape",
-        "peach",
-        "watermelon"
-      ],
-      "correctIndex": 3,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「吧 (ba)」的意思是？",
-      "options": [
-        "sentence-final particle for guessing",
-        "past tense",
-        "negation",
-        "comparison"
-      ],
-      "correctIndex": 0,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「對 (duì)」的意思是？",
-      "options": [
-        "wrong",
-        "correct, right",
-        "late",
-        "far"
-      ],
-      "correctIndex": 1,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「以前 (yǐqián)」的意思是？",
-      "options": [
-        "later",
-        "now",
-        "before",
-        "tomorrow"
-      ],
-      "correctIndex": 2,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「機會 (jīhuì)」的意思是？",
-      "options": [
-        "problem",
-        "mistake",
-        "rule",
-        "opportunity"
-      ],
-      "correctIndex": 3,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「請 (qǐng)」的意思是？",
-      "options": [
-        "to treat sb to sth",
-        "to refuse",
-        "to pay tax",
-        "to complain"
-      ],
-      "correctIndex": 0,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「吃吃看 (chīchīkàn)」的意思是？",
-      "options": [
-        "to stop eating",
-        "to have a taste, try it, taste it",
-        "to cook",
-        "to buy"
-      ],
-      "correctIndex": 1,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「拍 (pāi)」的意思是？",
-      "options": [
-        "to draw",
-        "to print",
-        "to take (pictures)",
-        "to erase"
-      ],
-      "correctIndex": 2,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「笑 (xiào)」的意思是？",
-      "options": [
-        "to cry",
-        "to shout",
-        "to sleep",
-        "to laugh, to smile"
-      ],
-      "correctIndex": 3,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「開心 (kāixīn)」的意思是？",
-      "options": [
-        "happy",
-        "sad",
-        "angry",
-        "tired"
-      ],
-      "correctIndex": 0,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「穿 (chuān)」的意思是？",
-      "options": [
-        "to take off",
-        "to wear, to put on",
-        "to wash",
-        "to fold"
-      ],
-      "correctIndex": 1,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「衣服 (yīfú)」的意思是？",
-      "options": [
-        "shoes",
-        "hats",
-        "clothes",
-        "glasses"
-      ],
-      "correctIndex": 2,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「旅館 (lǚguǎn)」的意思是？",
-      "options": [
-        "school",
-        "bank",
-        "park",
-        "hotel"
-      ],
-      "correctIndex": 3,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「太太 (tàitai)」的意思是？",
-      "options": [
-        "wife",
-        "husband",
-        "daughter",
-        "sister"
-      ],
-      "correctIndex": 0,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「男＋ noun (nán)」的意思是？",
-      "options": [
-        "girl",
-        "boy-, male-",
-        "old",
-        "tall"
-      ],
-      "correctIndex": 1,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「矮 (ǎi)」的意思是？",
-      "options": [
-        "tall",
-        "fat",
-        "short (height)",
-        "thin"
-      ],
-      "correctIndex": 2,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「高 (gāo)」的意思是？",
-      "options": [
-        "short",
-        "low",
-        "narrow",
-        "tall"
-      ],
-      "correctIndex": 3,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「弟弟 (dìdi)」的意思是？",
-      "options": [
-        "younger brother",
-        "older brother",
-        "father",
-        "uncle"
-      ],
-      "correctIndex": 0,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「乾淨 (gānjìng)」的意思是？",
-      "options": [
-        "dirty",
-        "clean",
-        "messy",
-        "broken"
-      ],
-      "correctIndex": 1,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「窗戶 (chuānghù)」的意思是？",
-      "options": [
-        "door",
-        "floor",
-        "window",
-        "ceiling"
-      ],
-      "correctIndex": 2,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「往 (wǎng)」的意思是？",
-      "options": [
-        "away from",
-        "under",
-        "inside",
-        "toward, to"
-      ],
-      "correctIndex": 3,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「藍色 (lánsè)」的意思是？",
-      "options": [
-        "blue",
-        "red",
-        "yellow",
-        "white"
-      ],
-      "correctIndex": 0,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「因為 (yīnwèi)」的意思是？",
-      "options": [
-        "therefore",
-        "because",
-        "although",
-        "or"
-      ],
-      "correctIndex": 1,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「住 (zhù)」的意思是？",
-      "options": [
-        "to leave",
-        "to visit",
-        "to stay",
-        "to move out"
-      ],
-      "correctIndex": 2,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「上個月 (shàngge yuè)」的意思是？",
-      "options": [
-        "this month",
-        "next month",
-        "last year",
-        "last month"
-      ],
-      "correctIndex": 3,
-      "reward": 25
-    },
-    {
-      "question": "【L10】「這些 (zhèi xiē)」的意思是？",
-      "options": [
-        "these",
-        "those",
-        "which",
-        "none"
-      ],
-      "correctIndex": 0,
-      "reward": 25
-    }
-  ],
-  "rewards": [
-    {
-      "title": "聖誕老人發紅包！",
-      "type": "stars",
-      "value": 20,
-      "desc": "表現太棒了！直接獲得 20 顆聖誕星幣！"
-    },
-    {
-      "title": "搭上超音速雪橇",
-      "type": "move",
-      "value": 3,
-      "desc": "馴鹿全速前進！立即向前推進 3 格！"
-    },
-    {
-      "title": "熱可可能量補給",
-      "type": "stars",
-      "value": 15,
-      "desc": "喝了暖呼呼的熱可可，精神百倍獲得 15 星幣！"
-    },
-    {
-      "title": "北極星的祝福",
-      "type": "stars",
-      "value": 25,
-      "desc": "幸運之星照耀全隊，獲得 25 顆星幣！"
-    }
-  ],
-  "penalties": [
-    {
-      "title": "雪橇陷進大雪堆",
-      "type": "back",
-      "value": 2,
-      "desc": "哎呀！輪子卡在雪堆裡了，向後退 2 格。"
-    },
-    {
-      "title": "被大雪人擋住去路",
-      "type": "skip",
-      "value": 1,
-      "desc": "幫忙堆完雪人才能走，下回合暫停休息一次！"
-    },
-    {
-      "title": "禮物袋破了一個洞",
-      "type": "loseStars",
-      "value": 10,
-      "desc": "不小心掉了 10 顆聖誕星幣在雪地裡。"
-    },
-    {
-      "title": "強勁北風吹回村口",
-      "type": "gotoStart",
-      "value": 1,
-      "desc": "一陣暴風雪把隊伍吹回了聖誕村起點！"
-    }
-  ],
-  "maxRounds": 12,
-  "targetStars": 100
-};
-    const PERIMETER_COORDS = [
-      [5,5],[5,4],[5,3],[5,2],[5,1],[5,0],[4,0],[3,0],[2,0],[1,0],[0,0],
-      [0,1],[0,2],[0,3],[0,4],[0,5],[1,5],[2,5],[3,5],[4,5]
+    const EMBEDDED_QUESTIONS = [{"id": 1, "lesson": "L01", "type": "生詞", "question": "【L01 生詞】「你」的意思最接近哪一項？", "options": ["(V) to come", "(Vst) to be", "(N) you", "(N) Miss, Ms."], "correctIndex": 2, "reward": 20}, {"id": 2, "lesson": "L01", "type": "生詞", "question": "【L01 生詞】「來」的意思最接近哪一項？", "options": ["(Vst) to be", "(V) to come", "(N) Miss, Ms.", "(N) you"], "correctIndex": 1, "reward": 20}, {"id": 3, "lesson": "L01", "type": "語法", "question": "【L01 語法】請填入最適合的詞語：「王先生＿＿＿喝咖啡？」", "options": ["是不是", "有沒有", "要不要", "能不能"], "correctIndex": 2, "reward": 25}, {"id": 4, "lesson": "L01", "type": "語法", "question": "【L01 語法】請填入最適合的詞語：「這＿＿＿烏龍茶？」", "options": ["要不要", "是不是", "可不可以", "會不會"], "correctIndex": 1, "reward": 25}, {"id": 5, "lesson": "L01", "type": "語法", "question": "【L01 語法】請填入最適合的詞語：「你＿＿＿日本人？」", "options": ["要不要", "會不會", "是不是", "可不可以"], "correctIndex": 2, "reward": 25}, {"id": 6, "lesson": "L02", "type": "生詞", "question": "【L02 生詞】「的」的意思最接近哪一項？", "options": ["(V) to come", "(Vst) to be", "(N) you", "(Ptc ) modif"], "correctIndex": 3, "reward": 20}, {"id": 7, "lesson": "L02", "type": "生詞", "question": "【L02 生詞】「家人」的意思最接近哪一項？", "options": ["(Vst) to be", "(N) family (m mbers)", "(V) to come", "(N) you"], "correctIndex": 1, "reward": 20}, {"id": 8, "lesson": "L02", "type": "生詞", "question": "【L02 生詞】哪一個詞語符合「(N) home,」？", "options": ["家", "好不好", "舊", "怎麼"], "correctIndex": 0, "reward": 20}, {"id": 9, "lesson": "L02", "type": "生詞", "question": "【L02 生詞】哪一個詞語符合「(Vs) pretty」？", "options": ["後面", "也", "可以", "漂亮"], "correctIndex": 3, "reward": 20}, {"id": 10, "lesson": "L02", "type": "生詞", "question": "【L02 生詞】哪一個詞語符合「(N) house」？", "options": ["什麼", "太太", "這", "房子"], "correctIndex": 3, "reward": 20}, {"id": 11, "lesson": "L03", "type": "生詞", "question": "【L03 生詞】「週末」的意思最接近哪一項？", "options": ["(Vst) to be", "(N) you", "(V) to come", "(N) week"], "correctIndex": 3, "reward": 20}, {"id": 12, "lesson": "L03", "type": "生詞", "question": "【L03 生詞】「音樂」的意思最接近哪一項？", "options": ["(N) you", "(N) music", "(V) to come", "(Vst) to be"], "correctIndex": 1, "reward": 20}, {"id": 13, "lesson": "L03", "type": "生詞", "question": "【L03 生詞】哪一個詞語符合「i) to exer」？", "options": ["跟", "運動", "店", "我就是"], "correctIndex": 1, "reward": 20}, {"id": 14, "lesson": "L03", "type": "生詞", "question": "【L03 生詞】哪一個詞語符合「y (ball gam」？", "options": ["很", "多", "那", "打"], "correctIndex": 3, "reward": 20}, {"id": 15, "lesson": "L03", "type": "生詞", "question": "【L03 生詞】哪一個詞語符合「(N) tennis」？", "options": ["有名", "房東", "網球", "西瓜"], "correctIndex": 2, "reward": 20}, {"id": 16, "lesson": "L04", "type": "生詞", "question": "【L04 生詞】「一共」的意思最接近哪一項？", "options": ["(N) you", "(Vst) to be", "(V) to come", "(Adv) altoge"], "correctIndex": 3, "reward": 20}, {"id": 17, "lesson": "L04", "type": "生詞", "question": "【L04 生詞】「多少」的意思最接近哪一項？", "options": ["(V) to come", "(N) you", "(N) how m ch, how many", "(Vst) to be"], "correctIndex": 2, "reward": 20}, {"id": 18, "lesson": "L04", "type": "生詞", "question": "【L04 生詞】哪一個詞語符合「(N) money」？", "options": ["好玩", "慢", "特別", "錢"], "correctIndex": 3, "reward": 20}, {"id": 19, "lesson": "L04", "type": "生詞", "question": "【L04 生詞】哪一個詞語符合「(N) stor , boss」？", "options": ["您", "好吃", "坐", "老闆"], "correctIndex": 3, "reward": 20}, {"id": 20, "lesson": "L04", "type": "生詞", "question": "【L04 生詞】哪一個詞語符合「(V) to buy」？", "options": ["麵", "寫", "買", "回來"], "correctIndex": 2, "reward": 20}, {"id": 21, "lesson": "L05", "type": "生詞", "question": "【L05 生詞】「牛肉」的意思最接近哪一項？", "options": ["(V) to come", "(N) beef", "(Vst) to be", "(N) you"], "correctIndex": 1, "reward": 20}, {"id": 22, "lesson": "L05", "type": "生詞", "question": "【L05 生詞】「麵」的意思最接近哪一項？", "options": ["(Vst) to be", "(V) to come", "(N) noodl", "(N) you"], "correctIndex": 2, "reward": 20}, {"id": 23, "lesson": "L05", "type": "生詞", "question": "【L05 生詞】哪一個詞語符合「(Adv) rea」？", "options": ["車票", "微波", "再見", "真"], "correctIndex": 3, "reward": 20}, {"id": 24, "lesson": "L05", "type": "生詞", "question": "【L05 生詞】哪一個詞語符合「(Vs) delicious」？", "options": ["西瓜", "好吃", "樓下", "了"], "correctIndex": 1, "reward": 20}, {"id": 25, "lesson": "L05", "type": "生詞", "question": "【L05 生詞】哪一個詞語符合「(V) say」？", "options": ["樓下", "說", "累", "住"], "correctIndex": 1, "reward": 20}, {"id": 26, "lesson": "L06", "type": "生詞", "question": "【L06 生詞】「他們」的意思最接近哪一項？", "options": ["(N) they (us", "(V) to come", "(N) you", "(Vst) to be"], "correctIndex": 0, "reward": 20}, {"id": 27, "lesson": "L06", "type": "生詞", "question": "【L06 生詞】「學校」的意思最接近哪一項？", "options": ["(V) to come", "(N) you", "(N) school", "(Vst) to be"], "correctIndex": 2, "reward": 20}, {"id": 28, "lesson": "L06", "type": "生詞", "question": "【L06 生詞】哪一個詞語符合「(Vst) to be l」？", "options": ["張", "網球", "小籠包", "在"], "correctIndex": 3, "reward": 20}, {"id": 29, "lesson": "L06", "type": "生詞", "question": "【L06 生詞】哪一個詞語符合「ountain, in the m」？", "options": ["照片", "家", "出去", "山上"], "correctIndex": 3, "reward": 20}, {"id": 30, "lesson": "L06", "type": "生詞", "question": "【L06 生詞】哪一個詞語符合「(N) where」？", "options": ["就", "回去", "哪裡", "百"], "correctIndex": 2, "reward": 20}, {"id": 31, "lesson": "L07", "type": "生詞", "question": "【L07 生詞】「點」的意思最接近哪一項？", "options": ["(N) you", "(M) o'clock", "(Vst) to be", "(V) to come"], "correctIndex": 1, "reward": 20}, {"id": 32, "lesson": "L07", "type": "生詞", "question": "【L07 生詞】「唱歌」的意思最接近哪一項？", "options": ["sep) to sing", "(Vst) to be", "(V) to come", "(N) you"], "correctIndex": 0, "reward": 20}, {"id": 33, "lesson": "L07", "type": "語法", "question": "【L07 語法】請填入最適合的詞語：「你下午＿＿＿來學校打籃球？」", "options": ["是不是", "要不要", "有沒有", "能不能"], "correctIndex": 1, "reward": 25}, {"id": 34, "lesson": "L07", "type": "生詞", "question": "【L07 生詞】哪一個詞語符合「(M) minute」？", "options": ["生日", "最", "一定", "分"], "correctIndex": 3, "reward": 20}, {"id": 35, "lesson": "L07", "type": "生詞", "question": "【L07 生詞】哪一個詞語符合「sep) meet」？", "options": ["電影", "見面", "那裡", "好"], "correctIndex": 1, "reward": 20}, {"id": 36, "lesson": "L08", "type": "生詞", "question": "【L08 生詞】「坐」的意思最接近哪一項？", "options": ["(N) you", "(V) to come", "(Vst) to be", ", to trav"], "correctIndex": 3, "reward": 20}, {"id": 37, "lesson": "L08", "type": "生詞", "question": "【L08 生詞】「火車」的意思最接近哪一項？", "options": ["(Vst) to be", "(N) train", "(N) you", "(V) to come"], "correctIndex": 1, "reward": 20}, {"id": 38, "lesson": "L08", "type": "生詞", "question": "【L08 生詞】哪一個詞語符合「(Prep) with」？", "options": ["來", "熱水器", "錢", "跟"], "correctIndex": 3, "reward": 20}, {"id": 39, "lesson": "L08", "type": "生詞", "question": "【L08 生詞】哪一個詞語符合「(V) to have fun」？", "options": ["玩", "給", "快樂", "茶館"], "correctIndex": 0, "reward": 20}, {"id": 40, "lesson": "L09", "type": "生詞", "question": "【L09 生詞】「回國」的意思最接近哪一項？", "options": ["(N) you", "(V) to come", "(Vst) to be", "sep) to return to on"], "correctIndex": 3, "reward": 20}, {"id": 41, "lesson": "L09", "type": "生詞", "question": "【L09 生詞】「打算」的意思最接近哪一項？", "options": ["aux) to pl", "(Vst) to be", "(N) you", "(V) to come"], "correctIndex": 0, "reward": 20}, {"id": 42, "lesson": "L09", "type": "生詞", "question": "【L09 生詞】哪一個詞語符合「(N) film」？", "options": ["玩", "好像", "中午", "影片"], "correctIndex": 3, "reward": 20}, {"id": 43, "lesson": "L09", "type": "生詞", "question": "【L09 生詞】哪一個詞語符合「i) to travel」？", "options": ["生意", "好", "房間", "旅行"], "correctIndex": 3, "reward": 20}, {"id": 44, "lesson": "L10", "type": "生詞", "question": "【L10 生詞】「水果」的意思最接近哪一項？", "options": ["(N) fruit", "(Vst) to be", "(N) you", "(V) to come"], "correctIndex": 0, "reward": 20}, {"id": 45, "lesson": "L10", "type": "生詞", "question": "【L10 生詞】「黃色」的意思最接近哪一項？", "options": ["(N) you", "(N) yel", "(V) to come", "(Vst) to be"], "correctIndex": 1, "reward": 20}, {"id": 46, "lesson": "L10", "type": "生詞", "question": "【L10 生詞】哪一個詞語符合「(N) mango」？", "options": ["芒果", "比", "租", "圖書館"], "correctIndex": 0, "reward": 20}, {"id": 47, "lesson": "L10", "type": "生詞", "question": "【L10 生詞】哪一個詞語符合「(V) to give」？", "options": ["給", "坐", "問題", "一點"], "correctIndex": 0, "reward": 20}, {"id": 48, "lesson": "L11", "type": "生詞", "question": "【L11 生詞】「租」的意思最接近哪一項？", "options": ["(V) to rent", "(V) to come", "(Vst) to be", "(N) you"], "correctIndex": 0, "reward": 20}, {"id": 49, "lesson": "L11", "type": "生詞", "question": "【L11 生詞】「房東」的意思最接近哪一項？", "options": ["(N) landl", "(V) to come", "(N) you", "(Vst) to be"], "correctIndex": 0, "reward": 20}, {"id": 50, "lesson": "L11", "type": "生詞", "question": "【L11 生詞】哪一個詞語符合「(N) liv」？", "options": ["客廳", "還是", "記得", "姐姐"], "correctIndex": 0, "reward": 20}, {"id": 51, "lesson": "L11", "type": "生詞", "question": "【L11 生詞】哪一個詞語符合「(N) kit」？", "options": ["廚房", "湯", "參觀", "再見"], "correctIndex": 0, "reward": 20}, {"id": 52, "lesson": "L12", "type": "生詞", "question": "【L12 生詞】「年」的意思最接近哪一項？", "options": ["(V) to come", "(M) measure", "(Vst) to be", "(N) you"], "correctIndex": 1, "reward": 20}, {"id": 53, "lesson": "L12", "type": "生詞", "question": "【L12 生詞】「久」的意思最接近哪一項？", "options": ["(Vs) long ( ime)", "(N) you", "(Vst) to be", "(V) to come"], "correctIndex": 0, "reward": 20}, {"id": 54, "lesson": "L12", "type": "生詞", "question": "【L12 生詞】哪一個詞語符合「(N) time」？", "options": ["時間", "現在", "想", "心想事成"], "correctIndex": 0, "reward": 20}, {"id": 55, "lesson": "L12", "type": "生詞", "question": "【L12 生詞】哪一個詞語符合「(Adv) first」？", "options": ["什麼", "先", "張", "山"], "correctIndex": 1, "reward": 20}, {"id": 56, "lesson": "L13", "type": "生詞", "question": "【L13 生詞】「生日」的意思最接近哪一項？", "options": ["(V) to come", "(N) you", "(Vst) to be", "(N) bir"], "correctIndex": 3, "reward": 20}, {"id": 57, "lesson": "L13", "type": "生詞", "question": "【L13 生詞】「快樂」的意思最接近哪一項？", "options": ["(Vst) to be", "(N) you", "(Vs) happy", "(V) to come"], "correctIndex": 2, "reward": 20}, {"id": 58, "lesson": "L13", "type": "語法", "question": "【L13 語法】請填入最適合的詞語：「我還沒決定＿＿＿去旅行？」", "options": ["能不能", "有沒有", "要不要", "是不是"], "correctIndex": 2, "reward": 25}, {"id": 59, "lesson": "L13", "type": "語法", "question": "【L13 語法】請填入最適合的詞語：「＿＿＿你是不是在家等我？」", "options": ["是不是", "要不要", "可不可以", "會不會"], "correctIndex": 0, "reward": 25}, {"id": 60, "lesson": "L13", "type": "語法", "question": "【L13 語法】請填入最適合的詞語：「那家餐廳＿＿＿很有名？」", "options": ["會不會", "是不是", "可不可以", "要不要"], "correctIndex": 1, "reward": 25}];
+    const TEAM_DEFS = [
+      { id: 'T1', name: '紅隊 · 聖誕老人', color: '#e11d48' },
+      { id: 'T2', name: '綠隊 · 麋鹿隊', color: '#10b981' },
+      { id: 'T3', name: '藍隊 · 雪人隊', color: '#2563eb' },
+      { id: 'T4', name: '金隊 · 薑餅隊', color: '#d97706' }
     ];
-    const TEAMS_ALL = [
-      { id:0, name:'紅鼻子馴鹿隊', avatar:'🎅', color:'#ff6b6b', pos:0, stars:20, skipTurns:0 },
-      { id:1, name:'薑餅人閃電隊', avatar:'🍪', color:'#f4a261', pos:0, stars:20, skipTurns:0 },
-      { id:2, name:'極光雪花隊', avatar:'❄️', color:'#4ea8de', pos:0, stars:20, skipTurns:0 },
-      { id:3, name:'金鈴鐺奇蹟隊', avatar:'🔔', color:'#2ec4b6', pos:0, stars:20, skipTurns:0 }
+    const TILES = [
+      '起點','薑餅屋','語法關','禮物堆','雪花站','聖誕樹','生詞關','馴鹿道',
+      '鈴鐺廣場','許願池','郵局','冰晶橋','迷宮','烤雞宴','教堂','煙火台',
+      '寶庫','平安夜','雪橇道','終點獎'
     ];
-    const KAHOOT_CLASSES = ['kahoot-a','kahoot-b','kahoot-c','kahoot-d'];
 
-    function normalizeGameData(input, fallback = DEFAULT_GAME_DATA) {
-      const base = structuredClone(fallback);
-      if (Array.isArray(input)) {
-        const validQs = input.filter(q => q && typeof q.question === 'string' && Array.isArray(q.options) && q.options.length >= 2);
-        if (!validQs.length) throw new Error('陣列中沒有有效題目');
-        base.questions = validQs.map(q => ({
-          question: q.question, options: q.options,
-          correctIndex: Number.isInteger(q.correctIndex) ? q.correctIndex : 0,
-          reward: Number.isFinite(q.reward) ? q.reward : 20
-        }));
-        return base;
-      }
-      if (input && typeof input === 'object') {
-        if (Array.isArray(input.tiles) && input.tiles.length === 20) base.tiles = input.tiles;
-        if (Array.isArray(input.questions) && input.questions.length > 0) base.questions = input.questions;
-        if (Array.isArray(input.rewards) && input.rewards.length > 0) base.rewards = input.rewards;
-        if (Array.isArray(input.penalties) && input.penalties.length > 0) base.penalties = input.penalties;
-        if (Number.isFinite(input.maxRounds)) base.maxRounds = input.maxRounds;
-        if (Number.isFinite(input.targetStars)) base.targetStars = input.targetStars;
-        return base;
-      }
-      throw new Error('JSON 格式不符');
-    }
-
-    function loadGameData() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_GAME_DATA);
-        return normalizeGameData(JSON.parse(raw), DEFAULT_GAME_DATA);
-      } catch { return structuredClone(DEFAULT_GAME_DATA); }
-    }
-
-    let gameData = loadGameData();
-    let teamCount = 4;
-    let teams = TEAMS_ALL.slice(0, teamCount).map(t => ({ ...t }));
-    let currentTurn = 0, round = 1, isRolling = false, questionDeck = [], activeQuiz = null, pendingConfirmCallback = null;
     const params = new URLSearchParams(location.search);
-    let roomCode = (params.get('room') || 'XMAS').toUpperCase();
-    let currentRole = params.get('role') || 'teacher'; // teacher | host | student
-    let selectedStudentTeam = 0, peer = null, hostConn = null;
-    const hostConns = [], students = new Map(), answeredStudents = new Set(), feedLogs = [];
+    const ROLE = (params.get('role') || 'teacher').toLowerCase();
+    const ROOM = params.get('room') || 'XMAS-B1';
+    const STORAGE_KEY = 'XMAS_MONOPOLY_STATE_' + ROOM;
+    const Q_KEY = 'XMAS_MONOPOLY_QS_' + ROOM;
 
-    function rebuildQuestionDeck() {
-      questionDeck = gameData.questions.map((_, i) => i);
-      for (let i = questionDeck.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [questionDeck[i], questionDeck[j]] = [questionDeck[j], questionDeck[i]];
+    let channel = null;
+    try { channel = new BroadcastChannel('XMAS_CHANNEL_' + ROOM); } catch (e) {}
+
+    function loadQuestions() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(Q_KEY));
+        if (Array.isArray(saved) && saved.length) return saved;
+      } catch (e) {}
+      return EMBEDDED_QUESTIONS.slice();
+    }
+
+    function defaultState(teamCount = 4) {
+      return {
+        room: ROOM,
+        phase: 'LOBBY', // LOBBY | QUESTION | REVEAL
+        teamCount,
+        turnIndex: 0,
+        teams: TEAM_DEFS.slice(0, teamCount).map(t => ({ ...t, pos: 0, score: 0 })),
+        currentQIndex: 0,
+        answers: {}, // teamId -> { optionIndex, name, correct }
+        lastDice: null,
+        lastMessage: '等待老師出題或擲骰'
+      };
+    }
+
+    function loadState() {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (s && Array.isArray(s.teams)) return s;
+      } catch (e) {}
+      return defaultState(4);
+    }
+
+    let questions = loadQuestions();
+    let state = loadState();
+    let editingIndex = -1;
+    let studentTeamId = sessionStorage.getItem('STU_TEAM_' + ROOM) || '';
+    let studentName = sessionStorage.getItem('STU_NAME_' + ROOM) || '';
+
+    function broadcastState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (channel) channel.postMessage({ type: 'STATE', state });
+      renderAll();
+    }
+
+    function broadcastQuestions() {
+      localStorage.setItem(Q_KEY, JSON.stringify(questions));
+      if (channel) channel.postMessage({ type: 'QUESTIONS', questions });
+      renderQuestionList();
+    }
+
+    if (channel) {
+      channel.onmessage = (ev) => {
+        if (ev.data?.type === 'STATE') { state = ev.data.state; renderAll(); }
+        if (ev.data?.type === 'QUESTIONS') { questions = ev.data.questions; renderQuestionList(); }
+      };
+    }
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === STORAGE_KEY && ev.newValue) { state = JSON.parse(ev.newValue); renderAll(); }
+      if (ev.key === Q_KEY && ev.newValue) { questions = JSON.parse(ev.newValue); renderQuestionList(); }
+    });
+
+    // 路由隔離：學生端只顯示學生殼層
+    function initRoleView() {
+      if (ROLE === 'student') {
+        document.getElementById('view-student').classList.remove('hidden');
+        initStudentLobby();
+      } else if (ROLE === 'board' || ROLE === 'host') {
+        document.getElementById('view-board').classList.remove('hidden');
+      } else {
+        document.getElementById('view-teacher').classList.remove('hidden');
+        document.getElementById('t-room').value = ROOM;
+        document.getElementById('t-base-url').value = location.origin + location.pathname;
+        initLessonFilter();
+        renderQuestionList();
+        renderQR();
+      }
+      renderAll();
+    }
+
+    // ---------- 學生端邏輯 ----------
+    function initStudentLobby() {
+      document.getElementById('stu-room-title').textContent = '聖誕大富翁 · ' + ROOM;
+      if (studentName) document.getElementById('stu-name').value = studentName;
+      const box = document.getElementById('stu-team-buttons');
+      box.innerHTML = '';
+      state.teams.forEach(t => {
+        const btn = document.createElement('button');
+        btn.className = 'team-btn';
+        btn.style.background = t.color;
+        btn.textContent = t.name;
+        btn.onclick = () => selectStudentTeam(t.id, t.name);
+        box.appendChild(btn);
+      });
+      if (studentTeamId) {
+        document.getElementById('stu-lobby').classList.add('hidden');
+        document.getElementById('stu-game').classList.remove('hidden');
       }
     }
 
-    function pushFeed(text) {
-      feedLogs.unshift(text);
-      if (feedLogs.length > 35) feedLogs.pop();
-      document.getElementById('buzz-feed').innerHTML = feedLogs.map(t => `<div class="rounded-xl bg-white/5 px-2.5 py-1.5 text-slate-200">${t}</div>`).join('');
+    function selectStudentTeam(teamId, teamName) {
+      const nameVal = (document.getElementById('stu-name').value || '').trim() || '同學';
+      studentTeamId = teamId;
+      studentName = nameVal;
+      sessionStorage.setItem('STU_TEAM_' + ROOM, teamId);
+      sessionStorage.setItem('STU_NAME_' + ROOM, nameVal);
+      document.getElementById('stu-lobby').classList.add('hidden');
+      document.getElementById('stu-game').classList.remove('hidden');
+      renderStudent();
     }
 
-    function switchRole(role) {
-      currentRole = role;
-      document.getElementById('view-teacher').classList.toggle('hidden', role !== 'teacher');
-      document.getElementById('view-host').classList.toggle('hidden', role !== 'host');
-      document.getElementById('view-student').classList.toggle('hidden', role !== 'student');
-      document.getElementById('view-student').classList.toggle('flex', role === 'student');
-      document.querySelectorAll('.role-tab').forEach(b => b.className = 'role-tab rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-black bg-white/10 text-amber-100 border border-amber-200/25');
-      const activeId = role === 'teacher' ? 'tab-teacher' : (role === 'host' ? 'tab-host' : 'tab-student');
-      document.getElementById(activeId).className = 'role-tab rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-black bg-emerald-400 text-slate-950';
-      if (role === 'host') renderBoard();
-      if (role === 'student') { renderStudentPicker(); syncStudentUI(); }
+    function studentRollDice() {
+      if (!studentTeamId) return;
+      const activeTeam = state.teams[state.turnIndex];
+      if (!activeTeam || activeTeam.id !== studentTeamId) {
+        document.getElementById('stu-dice-msg').textContent = '目前還沒輪到你的隊伍喔！';
+        return;
+      }
+      const dice = Math.floor(Math.random() * 6) + 1;
+      activeTeam.pos = (activeTeam.pos + dice) % TILES.length;
+      state.lastDice = dice;
+      state.phase = 'QUESTION';
+      state.answers = {};
+      state.currentQIndex = (state.currentQIndex + 1) % questions.length;
+      state.lastMessage = `${activeTeam.name} 擲出 ${dice} 點，停在「${TILES[activeTeam.pos]}」`;
+      broadcastState();
     }
 
-    function broadcastSync() {
-      const payload = {
-        type: 'sync', round, currentTurn,
-        teams: teams.map(t => ({ id:t.id, name:t.name, avatar:t.avatar, stars:t.stars, pos:t.pos })),
-        activeQuiz: activeQuiz ? { question: activeQuiz.question, options: activeQuiz.options } : null,
-        questionCount: gameData.questions.length
-      };
-      hostConns.forEach(c => { if (c.open) c.send(payload); });
-      syncStudentUI(payload);
+    function studentSubmitAnswer(optIdx) {
+      const q = questions[state.currentQIndex];
+      if (!q || !studentTeamId || state.phase !== 'QUESTION') return;
+      const isCorrect = optIdx === q.correctIndex;
+      state.answers[studentTeamId] = { optionIndex: optIdx, name: studentName, correct: isCorrect };
+      broadcastState();
     }
 
-    function syncStudentUI(payload = null) {
-      const cur = teams[currentTurn];
-      document.getElementById('student-turn-banner').textContent = `${cur.avatar} ${cur.name}`;
-      const myTeam = teams.find(t => t.id === selectedStudentTeam) || cur;
-      document.getElementById('student-team-stars').textContent = `本隊目前星幣：${myTeam.stars} ⭐`;
-      const qBox = document.getElementById('student-quiz-box');
-      const qData = payload?.activeQuiz || (activeQuiz ? { question: activeQuiz.question, options: activeQuiz.options } : null);
-      if (qData) {
-        qBox.classList.remove('hidden');
-        document.getElementById('student-quiz-question').textContent = qData.question;
-        const wrap = document.getElementById('student-quiz-options');
-        wrap.innerHTML = '';
-        qData.options.forEach((opt, idx) => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = `rounded-2xl border-2 p-3 text-left text-xs font-black text-white ${KAHOOT_CLASSES[idx % 4]}`;
-          b.textContent = `${String.fromCharCode(65+idx)}. ${opt}`;
-          b.onclick = () => submitAnswer(idx, document.getElementById('student-nickname-input').value || '同學', selectedStudentTeam, 'student');
-          wrap.appendChild(b);
+    function renderStudent() {
+      if (ROLE !== 'student') return;
+      const team = state.teams.find(t => t.id === studentTeamId);
+      if (!team) return;
+      document.getElementById('stu-my-team').textContent = team.name;
+      document.getElementById('stu-my-name').textContent = studentName;
+
+      const activeTeam = state.teams[state.turnIndex];
+      const isMyTurn = activeTeam && activeTeam.id === studentTeamId;
+      document.getElementById('stu-roll-btn').disabled = !isMyTurn || state.phase === 'QUESTION';
+      document.getElementById('stu-dice-msg').textContent = isMyTurn
+        ? '輪到你們隊了！請按擲骰子'
+        : `目前輪到：${activeTeam ? activeTeam.name : ''}`;
+
+      const qArea = document.getElementById('stu-question-area');
+      const q = questions[state.currentQIndex];
+      if (state.phase === 'QUESTION' && q) {
+        qArea.classList.remove('hidden');
+        document.getElementById('stu-q-text').textContent = q.question;
+        const optsBox = document.getElementById('stu-opts');
+        optsBox.innerHTML = '';
+        const myAns = state.answers[studentTeamId];
+        q.options.forEach((opt, i) => {
+          const btn = document.createElement('button');
+          btn.className = 'opt-' + (i % 4);
+          btn.textContent = `${String.fromCharCode(65 + i)}. ${opt}`;
+          btn.disabled = Boolean(myAns);
+          btn.onclick = () => studentSubmitAnswer(i);
+          optsBox.appendChild(btn);
         });
-      } else { qBox.classList.add('hidden'); }
+        document.getElementById('stu-feedback').textContent = myAns
+          ? '✅ 已送出作答，請看大螢幕等待公布！'
+          : '請選擇答案';
+      } else if (state.phase === 'REVEAL' && q) {
+        qArea.classList.add('hidden');
+        const ansLetter = String.fromCharCode(65 + q.correctIndex);
+        const myAns = state.answers[studentTeamId];
+        document.getElementById('stu-feedback').textContent = myAns
+          ? (myAns.correct ? `🎉 答對了！正解 ${ansLetter}` : `❌ 差一點！正解 ${ansLetter}`)
+          : `正解為 ${ansLetter}`;
+      } else {
+        qArea.classList.add('hidden');
+        document.getElementById('stu-feedback').textContent = state.lastMessage || '等待遊戲進行中…';
+      }
     }
 
-    function submitAnswer(idx, nickname, teamId, peerKey) {
-      if (!activeQuiz) return;
-      const key = `${peerKey}-${activeQuiz.question}`;
-      if (answeredStudents.has(key)) return;
-      answeredStudents.add(key);
-      document.getElementById('answer-tally').textContent = answeredStudents.size;
-      const team = teams[teamId] ?? teams[currentTurn];
-      const ok = idx === activeQuiz.correctIndex;
-      if (ok) { team.stars += activeQuiz.reward; pushFeed(`✅ ${nickname}（${team.name}）答對 +${activeQuiz.reward} ⭐`); }
-      else { pushFeed(`❌ ${nickname}（${team.name}）答錯`); }
-      document.getElementById('student-feedback-toast').textContent = ok ? `🎉 答對了！+${activeQuiz.reward} ⭐` : '😅 答錯了，下一題再加油！';
-      renderScoreboard(); broadcastSync();
+    // ---------- 老師端邏輯 ----------
+    function openBoardWindow() {
+      const url = `${location.origin}${location.pathname}?role=board&room=${encodeURIComponent(ROOM)}`;
+      window.open(url, '_blank');
     }
 
-    function renderStudents() {
-      const html = students.size
-        ? [...students.values()].map(s => `<span class="rounded-full bg-sky-500/20 border border-sky-300/40 px-2.5 py-0.5 text-[11px] font-bold text-sky-100">${s.nickname} (第${s.teamId+1}隊)</span>`).join('')
-        : '<span class="text-xs text-slate-400">尚無學生連線，可先用「學生手機端」分頁測試。</span>';
-      document.getElementById('teacher-student-list').innerHTML = html;
-      document.getElementById('teacher-student-count').textContent = students.size;
+    function changeRoom(newRoom) {
+      const clean = (newRoom || 'XMAS-B1').trim();
+      location.href = `${location.origin}${location.pathname}?role=teacher&room=${encodeURIComponent(clean)}`;
     }
 
-    function renderBoard() {
-      const grid = document.getElementById('board-grid');
-      grid.querySelectorAll('.tile-cell').forEach(n => n.remove());
-      gameData.tiles.forEach((tile, idx) => {
-        const [r, c] = PERIMETER_COORDS[idx];
-        const cell = document.createElement('div');
-        cell.className = `tile-cell tile-${tile.type || 'gift'}`;
-        cell.style.gridRow = r + 1; cell.style.gridColumn = c + 1;
-        cell.innerHTML = `<div class="tile-icon">${tile.icon || '🎄'}</div><div class="tile-label">${tile.name}</div><div class="tile-sub">${tile.sub || ''}</div>`;
-        grid.appendChild(cell);
+    function setTeamCount(count) {
+      state = defaultState(count);
+      broadcastState();
+    }
+
+    function resetGame() {
+      state = defaultState(state.teamCount);
+      broadcastState();
+    }
+
+    function teacherRollAndAsk() {
+      const activeTeam = state.teams[state.turnIndex];
+      if (!activeTeam) return;
+      const dice = Math.floor(Math.random() * 6) + 1;
+      activeTeam.pos = (activeTeam.pos + dice) % TILES.length;
+      state.lastDice = dice;
+      state.phase = 'QUESTION';
+      state.answers = {};
+      state.lastMessage = `${activeTeam.name} 擲出 ${dice} 點，停在「${TILES[activeTeam.pos]}」`;
+      broadcastState();
+    }
+
+    function pushNextQuestion() {
+      state.currentQIndex = (state.currentQIndex + 1) % questions.length;
+      state.phase = 'QUESTION';
+      state.answers = {};
+      broadcastState();
+    }
+
+    function revealAnswer() {
+      const q = questions[state.currentQIndex];
+      if (!q) return;
+      Object.entries(state.answers).forEach(([teamId, ans]) => {
+        const team = state.teams.find(t => t.id === teamId);
+        if (team && ans.correct) team.score += (q.reward || 20);
       });
-      document.getElementById('top-room-code').textContent = roomCode;
-      document.getElementById('top-question-count').textContent = gameData.questions.length;
-      document.getElementById('round-display').textContent = round;
-      document.getElementById('max-round-display').textContent = gameData.maxRounds;
-      document.getElementById('target-stars-display').textContent = gameData.targetStars;
-      const cur = teams[currentTurn];
-      document.getElementById('current-player-avatar').textContent = cur.avatar;
-      document.getElementById('current-player-name').textContent = cur.name;
-      renderTokens(); renderScoreboard(); broadcastSync();
-    }
-
-    function renderTokens() {
-      const layer = document.getElementById('tokens-layer');
-      layer.innerHTML = '';
-      teams.forEach((t, i) => {
-        const [r, c] = PERIMETER_COORDS[t.pos % 20];
-        const el = document.createElement('div');
-        el.className = 'player-token';
-        el.style.left = `${((c+0.5)/6)*100 + (i-1.5)*2.2}%`;
-        el.style.top = `${((r+0.5)/6)*100 + (i%2===0?-1.4:1.4)}%`;
-        el.style.background = t.color;
-        el.textContent = t.avatar;
-        layer.appendChild(el);
-      });
-    }
-
-    function renderScoreboard() {
-      document.getElementById('scoreboard-list').innerHTML = [...teams].sort((a,b)=>b.stars-a.stars).map((t,i) => `
-        <div class="flex items-center justify-between rounded-2xl border ${t.id===currentTurn?'border-amber-300 bg-amber-400/15':'border-white/10 bg-white/5'} px-3 py-2">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-black text-amber-300">#${i+1}</span>
-            <span class="text-lg">${t.avatar}</span>
-            <span class="text-xs font-bold text-white">${t.name}</span>
-          </div>
-          <span class="text-sm font-black text-amber-300">${t.stars} ⭐</span>
-        </div>`).join('');
-    }
-
-    function renderStudentPicker() {
-      const wrap = document.getElementById('student-team-picker');
-      wrap.innerHTML = teams.map(t => `
-        <button type="button" data-team="${t.id}" class="rounded-xl border px-2.5 py-2 text-xs font-bold ${t.id===selectedStudentTeam?'border-amber-300 bg-amber-400/25 text-amber-100':'border-white/15 bg-white/5 text-slate-200'}">
-          ${t.avatar} ${t.name}
-        </button>`).join('');
-      wrap.querySelectorAll('button').forEach(b => b.onclick = () => { selectedStudentTeam = Number(b.dataset.team); renderStudentPicker(); syncStudentUI(); });
-    }
-
-    function openQuestionModal(q, onConfirm) {
-      activeQuiz = q;
-      answeredStudents.clear();
-      document.getElementById('answer-tally').textContent = '0';
-      document.getElementById('event-modal-icon').textContent = '🎯';
-      document.getElementById('event-modal-badge').textContent = '全班同步作答';
-      document.getElementById('event-modal-title').textContent = '課堂挑戰題';
-      document.getElementById('event-modal-desc').textContent = q.question;
-      const resEl = document.getElementById('event-modal-result');
-      resEl.classList.add('hidden');
-      const optsEl = document.getElementById('event-quiz-options');
-      optsEl.classList.remove('hidden'); optsEl.classList.add('grid'); optsEl.innerHTML = '';
-      pendingConfirmCallback = onConfirm;
-      q.options.forEach((opt, idx) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = `rounded-2xl border-2 p-3 text-left text-xs font-black text-white ${KAHOOT_CLASSES[idx % 4]}`;
-        b.textContent = `${String.fromCharCode(65+idx)}. ${opt}`;
-        b.onclick = () => {
-          resEl.textContent = `正解：${String.fromCharCode(65+q.correctIndex)}. ${q.options[q.correctIndex]}（+${q.reward} ⭐）`;
-          resEl.classList.remove('hidden');
-          activeQuiz = null;
-          broadcastSync();
-        };
-        optsEl.appendChild(b);
-      });
-      document.getElementById('modal-event').classList.remove('hidden');
-      broadcastSync();
+      state.phase = 'REVEAL';
+      broadcastState();
     }
 
     function nextTurn() {
-      currentTurn = (currentTurn + 1) % teams.length;
-      if (currentTurn === 0) round += 1;
-      isRolling = false;
-      renderBoard();
+      state.turnIndex = (state.turnIndex + 1) % state.teams.length;
+      state.phase = 'LOBBY';
+      state.answers = {};
+      broadcastState();
     }
 
-    async function rollDice() {
-      if (isRolling) return;
-      isRolling = true;
-      const team = teams[currentTurn];
-      const steps = Math.floor(Math.random() * 6) + 1;
-      document.getElementById('dice-face').textContent = steps;
-      document.getElementById('dice-number-label').textContent = `${steps} 步`;
-      for (let i = 0; i < steps; i++) {
-        team.pos = (team.pos + 1) % 20;
-        if (team.pos === 0) team.stars += 15;
-        renderTokens();
-        await new Promise(r => setTimeout(r, 170));
-      }
-      renderScoreboard();
-      const tile = gameData.tiles[team.pos];
-      if (tile.type === 'challenge') {
-        if (!questionDeck.length) rebuildQuestionDeck();
-        openQuestionModal(gameData.questions[questionDeck.pop()], nextTurn);
-      } else {
-        pushFeed(`🎲 ${team.name} 停在「${tile.name}」`);
-        nextTurn();
-      }
+    function initLessonFilter() {
+      const sel = document.getElementById('t-lesson-filter');
+      const lessons = [...new Set(questions.map(q => q.lesson).filter(Boolean))].sort();
+      sel.innerHTML = '<option value="ALL">全部課次（L01–L13）</option>' +
+        lessons.map(l => `<option value="${l}">${l}</option>`).join('');
     }
 
-    function applyJsonText(rawText, sourceLabel = 'JSON') {
-      const cleaned = String(rawText || '').trim().replace(/\[cite:[^\]]*\]/g, '');
-      const parsed = JSON.parse(cleaned);
-      gameData = normalizeGameData(parsed, gameData);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(gameData));
-      rebuildQuestionDeck();
-      document.getElementById('teacher-json-textarea').value = JSON.stringify(gameData, null, 2);
-      document.getElementById('top-question-count').textContent = gameData.questions.length;
-      document.getElementById('teacher-feedback').textContent = `✅ ${sourceLabel} 已更新（${gameData.questions.length} 題）`;
-      renderBoard();
-    }
-
-    function buildJoinUrl() {
-      const base = document.getElementById('public-url-input').value.trim() || (location.origin + location.pathname);
-      const sep = base.includes('?') ? '&' : '?';
-      return `${base}${sep}room=${encodeURIComponent(roomCode)}&role=student`;
-    }
-
-    function renderQr() {
-      const isPrivate = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname.includes('usercontent');
-      document.getElementById('private-preview-warning').classList.toggle('hidden', !isPrivate && !document.getElementById('public-url-input').value);
-      const joinUrl = buildJoinUrl();
-      document.getElementById('student-join-url-readonly').value = joinUrl;
-      document.getElementById('qr-room-code-text').textContent = roomCode;
-      const qr = qrcode(0, 'M'); qr.addData(joinUrl); qr.make();
-      document.getElementById('qr-code-container').innerHTML = qr.createImgTag(5, 8);
-    }
-
-    function initPeer() {
-      if (typeof Peer === 'undefined') return;
-      if (currentRole !== 'student') {
-        peer = new Peer(`xmas-host-${roomCode.toLowerCase()}`);
-        peer.on('open', () => { document.getElementById('teacher-peer-status').textContent = '已連線'; });
-        peer.on('connection', conn => {
-          hostConns.push(conn);
-          conn.on('data', msg => {
-            if (msg?.type === 'join') { students.set(conn.peer, { nickname: msg.nickname || '同學', teamId: msg.teamId || 0 }); renderStudents(); broadcastSync(); }
-            else if (msg?.type === 'roll') { switchRole('host'); rollDice(); }
-            else if (msg?.type === 'buzz') { pushFeed(`🙋 ${msg.nickname || '同學'} 舉手搶答！`); }
-            else if (msg?.type === 'answer') { submitAnswer(msg.optionIndex, msg.nickname || '同學', msg.teamId ?? currentTurn, conn.peer); }
-          });
-        });
-      }
-    }
-
-    // 綁定事件
-    document.getElementById('tab-teacher').onclick = () => switchRole('teacher');
-    document.getElementById('tab-host').onclick = () => switchRole('host');
-    document.getElementById('tab-student').onclick = () => switchRole('student');
-    document.getElementById('btn-teacher-open-host').onclick = () => switchRole('host');
-    document.getElementById('btn-qr-open-student').onclick = () => { document.getElementById('modal-qr').classList.add('hidden'); switchRole('student'); };
-    document.getElementById('btn-open-qr').onclick = () => { renderQr(); document.getElementById('modal-qr').classList.remove('hidden'); };
-    document.getElementById('btn-teacher-qr').onclick = () => { renderQr(); document.getElementById('modal-qr').classList.remove('hidden'); };
-    document.getElementById('public-url-input').oninput = renderQr;
-    document.getElementById('btn-copy-join-url').onclick = () => navigator.clipboard?.writeText(document.getElementById('student-join-url-readonly').value);
-    document.querySelectorAll('[data-close-modal]').forEach(b => b.onclick = () => document.getElementById(b.dataset.closeModal).classList.add('hidden'));
-
-    document.getElementById('teacher-room-input').value = roomCode;
-    document.getElementById('teacher-room-input').onchange = (e) => { roomCode = (e.target.value || 'XMAS').toUpperCase(); document.getElementById('top-room-code').textContent = roomCode; };
-    document.getElementById('teacher-team-count').onchange = (e) => { teamCount = Number(e.target.value); teams = TEAMS_ALL.slice(0, teamCount).map(t=>({...t})); currentTurn = 0; renderBoard(); renderStudentPicker(); };
-    document.getElementById('btn-teacher-roll').onclick = () => { switchRole('host'); rollDice(); };
-    document.getElementById('btn-roll-dice').onclick = rollDice;
-    document.getElementById('btn-teacher-launch-question').onclick = () => {
-      if (!questionDeck.length) rebuildQuestionDeck();
-      switchRole('host');
-      openQuestionModal(gameData.questions[questionDeck.pop()], () => { activeQuiz = null; broadcastSync(); });
-    };
-    document.getElementById('btn-event-confirm').onclick = () => {
-      document.getElementById('modal-event').classList.add('hidden');
-      activeQuiz = null; broadcastSync();
-      if (pendingConfirmCallback) { const cb = pendingConfirmCallback; pendingConfirmCallback = null; cb(); }
-    };
-    document.getElementById('btn-teacher-reset').onclick = () => { teams = TEAMS_ALL.slice(0, teamCount).map(t=>({...t})); currentTurn = 0; round = 1; rebuildQuestionDeck(); renderBoard(); pushFeed('🔄 老師已重置本局'); };
-
-    document.getElementById('btn-add-single-question').onclick = () => {
-      const qText = document.getElementById('new-q-text').value.trim();
-      const opts = [0,1,2,3].map(i => document.getElementById(`new-q-opt${i}`).value.trim()).filter(Boolean);
-      if (!qText || opts.length < 2) return alert('請輸入題目與至少 2 個選項');
-      gameData.questions.unshift({
-        question: qText, options: opts,
-        correctIndex: Number(document.getElementById('new-q-correct').value),
-        reward: Number(document.getElementById('new-q-reward').value) || 20
+    function renderQuestionList() {
+      if (ROLE !== 'teacher') return;
+      const filter = document.getElementById('t-lesson-filter').value;
+      const list = document.getElementById('t-q-list');
+      document.getElementById('t-q-count').textContent = questions.length;
+      list.innerHTML = '';
+      questions.forEach((q, idx) => {
+        if (filter !== 'ALL' && q.lesson !== filter) return;
+        const row = document.createElement('div');
+        row.className = 'q-item';
+        row.innerHTML = `<span><strong>#${idx + 1}</strong> ${q.question}</span>`;
+        const btns = document.createElement('div');
+        btns.style.display = 'flex';
+        btns.style.gap = '6px';
+        const bEdit = document.createElement('button');
+        bEdit.className = 'btn-sec'; bEdit.style.padding = '5px 10px'; bEdit.textContent = '改';
+        bEdit.onclick = () => loadEditor(idx);
+        const bUse = document.createElement('button');
+        bUse.className = 'btn-gold'; bUse.style.padding = '5px 10px'; bUse.textContent = '出';
+        bUse.onclick = () => { state.currentQIndex = idx; state.phase = 'QUESTION'; state.answers = {}; broadcastState(); };
+        btns.append(bEdit, bUse);
+        row.appendChild(btns);
+        list.appendChild(row);
       });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(gameData));
-      rebuildQuestionDeck();
-      document.getElementById('teacher-json-textarea').value = JSON.stringify(gameData, null, 2);
-      document.getElementById('top-question-count').textContent = gameData.questions.length;
-      document.getElementById('teacher-feedback').textContent = `✅ 已新增題目（共 ${gameData.questions.length} 題）`;
-      broadcastSync();
-    };
-
-    document.getElementById('btn-apply-lesson-filter').onclick = () => {
-      const lv = document.getElementById('lesson-filter-select').value;
-      const source = lv === 'ALL' ? DEFAULT_GAME_DATA.questions : DEFAULT_GAME_DATA.questions.filter(q => q.question.startsWith(`【${lv}】`));
-      if (!source.length) return;
-      gameData.questions = structuredClone(source);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(gameData));
-      rebuildQuestionDeck();
-      document.getElementById('teacher-json-textarea').value = JSON.stringify(gameData, null, 2);
-      document.getElementById('top-question-count').textContent = gameData.questions.length;
-      document.getElementById('teacher-feedback').textContent = `✅ 已套用 ${lv}（${gameData.questions.length} 題）`;
-      broadcastSync();
-    };
-
-    document.getElementById('btn-teacher-save-json').onclick = () => {
-      try { applyJsonText(document.getElementById('teacher-json-textarea').value, '編輯框'); }
-      catch (err) { document.getElementById('teacher-feedback').textContent = `❌ ${err.message}`; }
-    };
-    document.getElementById('teacher-json-file').onchange = (e) => {
-      const f = e.target.files?.[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = () => { try { applyJsonText(r.result, f.name); } catch (err) { alert(err.message); } };
-      r.readAsText(f, 'utf-8'); e.target.value = '';
-    };
-    document.getElementById('btn-teacher-export-json').onclick = () => {
-      const blob = new Blob([JSON.stringify(gameData, null, 2)], { type:'application/json' });
-      const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = 'christmas-monopoly-questions.json'; a.click(); URL.revokeObjectURL(u);
-    };
-    document.getElementById('btn-teacher-restore-json').onclick = () => {
-      localStorage.removeItem(STORAGE_KEY); gameData = structuredClone(DEFAULT_GAME_DATA);
-      rebuildQuestionDeck(); document.getElementById('teacher-json-textarea').value = JSON.stringify(gameData, null, 2);
-      document.getElementById('top-question-count').textContent = gameData.questions.length; renderBoard();
-    };
-
-    document.getElementById('btn-host-toggle-view').onclick = () => {
-      const w = document.getElementById('board-3d-wrapper'); w.classList.toggle('flat-view');
-      document.getElementById('view-mode-text').textContent = w.classList.contains('flat-view') ? '2D 視角' : '3D 視角';
-    };
-
-    document.getElementById('btn-student-join').onclick = () => {
-      roomCode = (document.getElementById('student-room-input').value || 'XMAS').toUpperCase();
-      const nick = document.getElementById('student-nickname-input').value || '同學';
-      if (typeof Peer === 'undefined') return;
-      if (hostConn) hostConn.close();
-      peer = new Peer();
-      peer.on('open', () => {
-        hostConn = peer.connect(`xmas-host-${roomCode.toLowerCase()}`);
-        hostConn.on('open', () => {
-          document.getElementById('student-conn-status').textContent = `● 已加入 PIN ${roomCode}`;
-          hostConn.send({ type:'join', nickname:nick, teamId:selectedStudentTeam });
-        });
-        hostConn.on('data', msg => {
-          if (msg?.type === 'sync') { teams = msg.teams.map((t,i)=>({...TEAMS_ALL[i],...t})); currentTurn = msg.currentTurn; syncStudentUI(msg); }
-        });
-      });
-    };
-    document.getElementById('btn-student-roll').onclick = () => {
-      if (hostConn?.open) hostConn.send({ type:'roll', nickname:document.getElementById('student-nickname-input').value||'同學', teamId:selectedStudentTeam });
-      else { switchRole('host'); rollDice(); }
-      document.getElementById('student-feedback-toast').textContent = '🎲 已送出擲骰！';
-    };
-    document.getElementById('btn-student-buzz').onclick = () => {
-      const nick = document.getElementById('student-nickname-input').value || '同學';
-      if (hostConn?.open) hostConn.send({ type:'buzz', nickname:nick, teamId:selectedStudentTeam });
-      else pushFeed(`🙋 ${nick} 舉手搶答！`);
-      document.getElementById('student-feedback-toast').textContent = '🙋 已舉手搶答！';
-    };
-
-    const snowLayer = document.getElementById('snow-layer');
-    for (let i = 0; i < 24; i++) {
-      const s = document.createElement('div'); s.className = 'snowflake'; s.textContent = '❄';
-      s.style.left = `${Math.random()*100}%`; s.style.fontSize = `${10+Math.random()*12}px`;
-      s.style.animationDuration = `${7+Math.random()*8}s`; s.style.animationDelay = `${-Math.random()*10}s`;
-      s.style.setProperty('--drift', `${(Math.random()-0.5)*120}px`); snowLayer.appendChild(s);
     }
 
-    rebuildQuestionDeck();
-    document.getElementById('teacher-json-textarea').value = JSON.stringify(gameData, null, 2);
-    document.getElementById('student-room-input').value = roomCode;
-    renderStudentPicker();
-    renderBoard();
-    switchRole(currentRole);
-    initPeer();
+    function loadEditor(idx) {
+      editingIndex = idx;
+      const q = questions[idx];
+      document.getElementById('edit-q').value = q.question || '';
+      document.getElementById('edit-a').value = q.options?.[0] || '';
+      document.getElementById('edit-b').value = q.options?.[1] || '';
+      document.getElementById('edit-c').value = q.options?.[2] || '';
+      document.getElementById('edit-d').value = q.options?.[3] || '';
+      document.getElementById('edit-ans').value = String(q.correctIndex ?? 0);
+      document.getElementById('edit-reward').value = String(q.reward ?? 20);
+    }
+
+    function saveEditedQuestion() {
+      const qText = document.getElementById('edit-q').value.trim();
+      const opts = [
+        document.getElementById('edit-a').value.trim(),
+        document.getElementById('edit-b').value.trim(),
+        document.getElementById('edit-c').value.trim(),
+        document.getElementById('edit-d').value.trim()
+      ].filter(Boolean);
+      if (!qText || opts.length < 2) return alert('請填寫題目與至少兩個選項');
+      const item = {
+        id: editingIndex >= 0 ? questions[editingIndex].id : questions.length + 1,
+        lesson: editingIndex >= 0 ? questions[editingIndex].lesson : '自訂',
+        type: editingIndex >= 0 ? questions[editingIndex].type : '自訂',
+        question: qText,
+        options: opts,
+        correctIndex: Number(document.getElementById('edit-ans').value),
+        reward: Number(document.getElementById('edit-reward').value) || 20
+      };
+      if (editingIndex >= 0) questions[editingIndex] = item;
+      else questions.unshift(item);
+      editingIndex = -1;
+      broadcastQuestions();
+      alert('已更新題庫');
+    }
+
+    function exportQuestions() {
+      const blob = new Blob([JSON.stringify({ questions }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `dangdai-b1-questions-${ROOM}.json`;
+      a.click();
+    }
+
+    function importQuestionsFile(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const arr = Array.isArray(parsed) ? parsed : parsed.questions;
+          if (!Array.isArray(arr) || !arr.length) throw new Error();
+          questions = arr;
+          broadcastQuestions();
+          alert(`已匯入 ${questions.length} 題`);
+        } catch (e) {
+          alert('JSON 格式不正確');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    // 簡易純前端 QR 矩陣繪製（無外部依賴，離線也能顯示連結碼）
+    function renderQR() {
+      const base = (document.getElementById('t-base-url').value || (location.origin + location.pathname)).trim();
+      const studentUrl = `${base}?role=student&room=${encodeURIComponent(ROOM)}`;
+      document.getElementById('student-link-text').textContent = studentUrl;
+      const canvas = document.getElementById('qr-canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      // 畫定位方塊 + 網址雜湊矩陣作為視覺提示，並附可複製連結
+      const size = 21, cell = 6;
+      const drawFinder = (gx, gy) => {
+        ctx.fillStyle = '#000';
+        ctx.fillRect(gx * cell, gy * cell, 7 * cell, 7 * cell);
+        ctx.fillStyle = '#fff';
+        ctx.fillRect((gx + 1) * cell, (gy + 1) * cell, 5 * cell, 5 * cell);
+        ctx.fillStyle = '#000';
+        ctx.fillRect((gx + 2) * cell, (gy + 2) * cell, 3 * cell, 3 * cell);
+      };
+      drawFinder(0, 0); drawFinder(size - 7, 0); drawFinder(0, size - 7);
+      let hash = 2166136261;
+      for (let i = 0; i < studentUrl.length; i++) {
+        hash ^= studentUrl.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      ctx.fillStyle = '#000';
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const inFinder = (x < 8 && y < 8) || (x >= size - 8 && y < 8) || (x < 8 && y >= size - 8);
+          if (inFinder) continue;
+          const bit = ((hash >>> ((x * 7 + y * 13) % 24)) ^ (x * y + iSeed(x, y))) & 1;
+          if (bit) ctx.fillRect(x * cell, y * cell, cell, cell);
+        }
+      }
+    }
+    function iSeed(x, y) { return (x * 31 + y * 17) & 7; }
+
+    // ---------- 大螢幕與共用渲染 ----------
+    function renderTeamsBox(containerId) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.innerHTML = state.teams.map((t, idx) => `
+        <div class="team-box ${idx === state.turnIndex ? 'turn' : ''}" style="border-left-color:${t.color}">
+          <div style="font-weight:800">${t.name} ${idx === state.turnIndex ? '🎲' : ''}</div>
+          <div class="muted">格位：${t.pos + 1}. ${TILES[t.pos]}</div>
+          <div style="font-size:18px;font-weight:800;color:var(--gold)">${t.score} ⭐</div>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      if (ROLE === 'student') {
+        renderStudent();
+        return;
+      }
+      const q = questions[state.currentQIndex];
+      if (ROLE === 'teacher') {
+        document.getElementById('t-current-q').innerHTML = q
+          ? `<div><strong>目前題目（${state.phase}）：</strong>${q.question}</div><div class="muted">正解：${String.fromCharCode(65 + q.correctIndex)} · 獎勵：${q.reward || 20} ⭐</div>`
+          : '尚無題目';
+        renderTeamsBox('t-teams');
+      }
+      if (ROLE === 'board' || ROLE === 'host') {
+        document.getElementById('b-title').textContent = `聖誕大富翁 · 房間 ${ROOM}`;
+        document.getElementById('b-phase').textContent = state.lastMessage || state.phase;
+        document.getElementById('b-question').textContent = (state.phase === 'QUESTION' || state.phase === 'REVEAL') && q
+          ? q.question
+          : `輪到 ${state.teams[state.turnIndex]?.name || ''} 擲骰子！`;
+        const optsEl = document.getElementById('b-options');
+        if ((state.phase === 'QUESTION' || state.phase === 'REVEAL') && q) {
+          optsEl.innerHTML = q.options.map((o, i) => {
+            const isAns = state.phase === 'REVEAL' && i === q.correctIndex;
+            return `<div class="card" style="background:${isAns ? '#065f46' : '#132c3a'};font-size:19px;font-weight:700">
+              ${String.fromCharCode(65 + i)}. ${o} ${isAns ? '✅' : ''}
+            </div>`;
+          }).join('');
+        } else {
+          optsEl.innerHTML = '';
+        }
+        document.getElementById('b-board').innerHTML = TILES.map((t, i) => {
+          const here = state.teams.filter(tm => tm.pos === i).map(tm => tm.name.split(' ')[0]);
+          const active = here.length > 0;
+          return `<div class="tile ${active ? 'active' : ''}">
+            <div class="tile-name">${i + 1}. ${t}</div>
+            <div style="font-size:11px;color:#fde68a">${here.join('、')}</div>
+          </div>`;
+        }).join('');
+        renderTeamsBox('b-teams');
+        const ansEntries = Object.entries(state.answers);
+        document.getElementById('b-answers').textContent = ansEntries.length
+          ? '已作答：' + ansEntries.map(([tid, a]) => {
+              const tm = state.teams.find(x => x.id === tid);
+              return `${tm ? tm.name.split(' ')[0] : tid}(${a.name})`;
+            }).join('、')
+          : '';
+      }
+    }
+
+    initRoleView();
   </script>
 </body>
 </html>
