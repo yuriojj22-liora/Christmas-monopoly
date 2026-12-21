@@ -3,200 +3,169 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>聖誕大富翁 · 嚴格分權版</title>
+  <title>聖誕大富翁 v2 · 真實同步與嚴格分權版</title>
   <style>
     :root {
-      --bg: #0c1d26;
-      --panel: #132c3a;
-      --panel-2: #1a3b4d;
-      --gold: #fbbf24;
-      --green: #10b981;
-      --red: #e11d48;
-      --blue: #2563eb;
-      --amber: #d97706;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --bg: #0b1922; --panel: #122a38; --panel-2: #19384a;
+      --gold: #fbbf24; --green: #10b981; --red: #e11d48; --blue: #2563eb; --amber: #d97706;
+      --text: #f8fafc; --muted: #94a3b8;
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif;
-      background: radial-gradient(circle at top, #173a4c, var(--bg) 65%);
-      color: var(--text);
-      min-height: 100vh;
+      margin: 0; font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif;
+      background: radial-gradient(circle at top, #183c50, var(--bg) 68%); color: var(--text); min-height: 100vh;
     }
-    .wrap { max-width: 1200px; margin: 0 auto; padding: 16px; }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 14px; }
     .card {
-      background: rgba(19, 44, 58, 0.92);
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 16px;
-      padding: 16px;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+      background: rgba(18, 42, 56, 0.94); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 16px; padding: 16px; box-shadow: 0 12px 30px rgba(0,0,0,0.35);
     }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .grid-2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; margin-top: 14px; }
-    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
-    button {
-      cursor: pointer; border: 0; border-radius: 12px; padding: 11px 16px;
-      font-weight: 700; font-size: 15px; transition: transform .08s ease, opacity .15s;
-    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; margin-top: 14px; }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+    button { cursor: pointer; border: 0; border-radius: 12px; padding: 10px 14px; font-weight: 700; font-size: 14px; }
     button:active { transform: scale(0.98); }
     button:disabled { opacity: .45; cursor: not-allowed; }
     .btn-gold { background: var(--gold); color: #1f1300; }
     .btn-green { background: var(--green); color: #042117; }
     .btn-red { background: var(--red); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
     .btn-sec { background: #334155; color: #fff; }
-    input, select, textarea {
-      width: 100%; background: #08131a; color: var(--text);
-      border: 1px solid rgba(255,255,255,0.18); border-radius: 10px;
-      padding: 10px 12px; font-size: 14px; margin-top: 6px;
+    input, select {
+      width: 100%; background: #071219; color: var(--text);
+      border: 1px solid rgba(255,255,255,0.18); border-radius: 10px; padding: 9px 11px; font-size: 14px; margin-top: 4px;
     }
-    .badge {
-      display: inline-block; padding: 4px 10px; border-radius: 999px;
-      font-size: 12px; font-weight: 700; background: rgba(251,191,36,0.18); color: var(--gold);
-    }
-    /* 棋盤 */
-    .board {
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px;
-    }
-    .tile {
-      background: #17493a; border: 1px solid rgba(253,230,138,0.45);
-      border-radius: 12px; padding: 10px 6px; text-align: center; min-height: 76px;
-      display: flex; flex-direction: column; justify-content: space-between;
-    }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(251,191,36,0.18); color: var(--gold); }
+    .sync-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .sync-live { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+    .sync-local { background: rgba(245,158,11,0.2); color: #fcd34d; }
+    .board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
+    .tile { background: #164738; border: 1px solid rgba(253,230,138,0.4); border-radius: 12px; padding: 8px 6px; text-align: center; min-height: 76px; display: flex; flex-direction: column; justify-content: space-between; }
     .tile.active { outline: 3px solid var(--gold); background: #991b1b; }
-    .tile-name { font-weight: 800; font-size: 13px; }
-    .teams-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
-    .team-box {
-      background: var(--panel-2); border-radius: 12px; padding: 10px 12px;
-      border-left: 5px solid var(--gold);
-    }
+    .teams-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-top: 12px; }
+    .team-box { background: var(--panel-2); border-radius: 12px; padding: 10px 12px; border-left: 5px solid var(--gold); }
     .team-box.turn { outline: 2px solid var(--gold); }
-    /* 學生端專用 */
-    .student-shell { max-width: 480px; margin: 24px auto; text-align: center; }
-    .team-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
-    .team-btn { padding: 18px 12px; font-size: 17px; border-radius: 14px; color: #fff; }
-    .opts { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 14px; }
+    .student-shell { max-width: 480px; margin: 18px auto; text-align: center; }
+    .team-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .team-btn { padding: 16px 10px; font-size: 16px; border-radius: 14px; color: #fff; }
+    .opts { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
     .opt-0 { background: var(--red); color: #fff; }
     .opt-1 { background: var(--blue); color: #fff; }
     .opt-2 { background: var(--amber); color: #fff; }
     .opt-3 { background: var(--green); color: #042117; }
-    .q-list { max-height: 280px; overflow: auto; margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); }
-    .q-item { padding: 8px 4px; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 13px; display: flex; justify-content: space-between; gap: 8px; }
-    .qr-box { background: #fff; padding: 10px; border-radius: 12px; display: inline-block; }
-    .muted { color: var(--muted); font-size: 13px; }
+    .q-list { max-height: 240px; overflow: auto; margin-top: 8px; border-top: 1px solid rgba(255,255,255,0.1); }
+    .q-item { padding: 7px 4px; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 13px; display: flex; justify-content: space-between; gap: 6px; }
+    .roster { margin-top: 10px; padding: 10px; border-radius: 12px; background: #08151d; font-size: 13px; }
+    .muted { color: var(--muted); font-size: 12px; }
     .hidden { display: none !important; }
+    .dice-box { font-size: 28px; font-weight: 900; color: var(--gold); margin: 8px 0; }
   </style>
 </head>
 <body>
-  <!-- ==================== 1. 學生端（嚴格隔離：無題庫、無控場、無大螢幕切換） ==================== -->
+  <!-- 學生端 -->
   <div id="view-student" class="wrap student-shell hidden">
     <div class="card">
-      <span class="badge">🎄 學生作答端</span>
-      <h2 id="stu-room-title" style="margin:8px 0 4px">聖誕大富翁</h2>
-      <div id="stu-phase-badge" class="muted">請先選擇你的隊伍</div>
+      <div class="row" style="justify-content:space-between">
+        <span class="badge">🎄 學生作答端</span>
+        <span id="stu-sync" class="sync-pill sync-local">本機同步</span>
+      </div>
+      <h2 id="stu-room-title" style="margin:8px 0 2px">聖誕大富翁</h2>
+      <div id="stu-phase-text" class="muted">請先輸入姓名並選擇隊伍</div>
 
-      <!-- 階段 A：選隊伍 -->
       <div id="stu-lobby">
         <input id="stu-name" placeholder="輸入姓名或座號（例：05 小明）" />
         <div id="stu-team-buttons" class="team-pick"></div>
       </div>
 
-      <!-- 階段 B：選隊後畫面 -->
       <div id="stu-game" class="hidden">
-        <div style="margin:10px 0;font-weight:700">
-          已加入：<span id="stu-my-team" style="color:var(--gold)"></span> · <span id="stu-my-name"></span>
+        <div class="row" style="justify-content:space-between;margin:10px 0">
+          <div>隊伍：<strong id="stu-my-team" style="color:var(--gold)"></strong> · <span id="stu-my-name"></span></div>
+          <button class="btn-sec" style="padding:5px 10px;font-size:12px" onclick="studentSwitchTeam()">換隊</button>
         </div>
 
-        <div id="stu-dice-area" style="margin:14px 0">
-          <button id="stu-roll-btn" class="btn-gold" style="width:100%;padding:16px;font-size:18px" onclick="studentRollDice()">
-            🎲 擲骰子前進
-          </button>
-          <div id="stu-dice-msg" class="muted" style="margin-top:8px"></div>
-        </div>
+        <div class="dice-box" id="stu-dice-face">🎲 —</div>
+        <button id="stu-roll-btn" class="btn-gold" style="width:100%;padding:15px;font-size:17px" onclick="studentRollDice()">
+          擲骰子前進
+        </button>
+        <div id="stu-turn-hint" class="muted" style="margin-top:6px"></div>
 
         <div id="stu-question-area" class="hidden">
-          <div id="stu-q-text" style="font-size:18px;font-weight:800;margin:10px 0"></div>
+          <div id="stu-q-text" style="font-size:17px;font-weight:800;margin:12px 0 8px"></div>
           <div id="stu-opts" class="opts"></div>
         </div>
 
-        <div id="stu-feedback" style="margin-top:14px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.06);font-weight:700"></div>
+        <div id="stu-feedback" style="margin-top:12px;padding:11px;border-radius:12px;background:rgba(255,255,255,0.07);font-weight:700"></div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== 2. 老師控制台（最高權限：改題、更新題庫、控制走向、開投影） ==================== -->
+  <!-- 老師控制台 -->
   <div id="view-teacher" class="wrap hidden">
     <div class="card">
       <div class="row" style="justify-content:space-between">
         <div>
           <span class="badge">👩‍🏫 老師控制台（最高權限）</span>
+          <span id="t-sync" class="sync-pill sync-local">本機同步</span>
           <h2 style="margin:6px 0 0">聖誕大富翁控場中心</h2>
         </div>
         <div class="row">
-          <button class="btn-gold" onclick="openBoardWindow()">🖥️ 投影大螢幕（另開視窗）</button>
+          <button class="btn-gold" onclick="openBoardWindow()">🖥️ 投影大螢幕</button>
+          <button class="btn-blue" onclick="copyStudentLink()">📋 複製學生網址</button>
           <button class="btn-sec" onclick="resetGame()">🔄 重置全場</button>
         </div>
       </div>
 
-      <div class="row" style="margin-top:12px">
-        <div style="flex:1;min-width:160px">
-          <label class="muted">房間代碼</label>
-          <input id="t-room" value="XMAS-B1" onchange="changeRoom(this.value)" />
-        </div>
-        <div style="flex:1;min-width:160px">
-          <label class="muted">隊伍數量</label>
+      <div class="row" style="margin-top:10px">
+        <div style="flex:1;min-width:140px"><label class="muted">房間代碼</label><input id="t-room" value="XMAS-B1" onchange="changeRoom(this.value)" /></div>
+        <div style="flex:1;min-width:130px"><label class="muted">隊伍數</label>
           <select id="t-team-count" onchange="setTeamCount(Number(this.value))">
-            <option value="2">2 隊</option>
-            <option value="3">3 隊</option>
-            <option value="4" selected>4 隊</option>
+            <option value="2">2 隊</option><option value="3">3 隊</option><option value="4" selected>4 隊</option>
+          </select>
+        </div>
+        <div style="flex:1;min-width:130px"><label class="muted">骰子模式</label>
+          <select id="t-dice-mode" onchange="setDiceMode(this.value)">
+            <option value="free" selected>學生隨時可擲（推薦）</option>
+            <option value="turn">僅輪到該隊可擲</option>
           </select>
         </div>
         <div style="flex:2;min-width:240px">
-          <label class="muted">學生掃碼專用網址（公開 HTTPS，自動帶 ?role=student）</label>
-          <input id="t-base-url" placeholder="https://帳號.github.io/repo/index.html" oninput="renderQR()" />
+          <label class="muted">跨手機雲端同步（可選填 Firebase RTDB URL，例 https://xxx.firebaseio.com）</label>
+          <input id="t-cloud-url" placeholder="留空則用本機/同分頁同步；填寫後跨手機即時同步" onchange="setCloudUrl(this.value)" />
         </div>
       </div>
     </div>
 
     <div class="grid-2">
-      <!-- 左：遊戲走向控制 + 學生 QR -->
       <div class="card">
-        <h3>🎮 遊戲走向控制</h3>
+        <h3>🎮 遊戲走向與即時同步控制</h3>
         <div class="row">
-          <button class="btn-gold" onclick="teacherRollAndAsk()">🎲 幫目前隊伍擲骰並出題</button>
-          <button class="btn-green" onclick="pushNextQuestion()">🎯 同步出下一題</button>
-          <button class="btn-red" onclick="revealAnswer()">✅ 公布答案並結算</button>
+          <button class="btn-gold" onclick="teacherRollCurrent()">🎲 老師代擲骰</button>
+          <button class="btn-green" onclick="pushQuestionNow()">🎯 強制跳出題目給學生</button>
+          <button class="btn-red" onclick="revealAnswer()">✅ 公布答案並加分</button>
           <button class="btn-sec" onclick="nextTurn()">⏭️ 換下一隊</button>
         </div>
-        <div id="t-current-q" style="margin-top:12px;padding:12px;border-radius:12px;background:#091720"></div>
-        <div id="t-teams" class="teams-bar"></div>
-
-        <div style="margin-top:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
-          <div class="qr-box"><canvas id="qr-canvas" width="132" height="132"></canvas></div>
-          <div>
-            <div style="font-weight:700">學生端 QR Code（僅含選隊、擲骰、作答）</div>
-            <div id="student-link-text" class="muted" style="word-break:break-all;margin-top:4px"></div>
-          </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn-sec" onclick="adjustScore(-10)">-10 分</button>
+          <button class="btn-sec" onclick="adjustScore(10)">+10 分</button>
+          <button class="btn-sec" onclick="toggleStudentDiceLock()">🔒 切換學生擲骰鎖定</button>
         </div>
+        <div id="t-current-q" style="margin-top:10px;padding:11px;border-radius:12px;background:#08161f"></div>
+        <div id="t-teams" class="teams-bar"></div>
+        <div id="t-roster" class="roster"></div>
+        <div class="muted" style="margin-top:8px">學生端網址：<span id="t-student-url"></span></div>
       </div>
 
-      <!-- 右：題庫管理與單題修改 -->
       <div class="card">
         <h3>📚 題庫管理（共 <span id="t-q-count">0</span> 題）</h3>
         <div class="row">
-          <select id="t-lesson-filter" style="width:auto;margin:0" onchange="renderQuestionList()">
-            <option value="ALL">全部課次（L01–L13）</option>
-          </select>
+          <select id="t-lesson-filter" style="width:auto;margin:0" onchange="renderQuestionList()"></select>
           <button class="btn-sec" onclick="exportQuestions()">匯出 JSON</button>
-          <label class="btn-sec" style="padding:11px 16px;border-radius:12px;cursor:pointer">
+          <label class="btn-sec" style="padding:10px 14px;border-radius:12px;cursor:pointer">
             匯入 JSON <input type="file" accept=".json" style="display:none" onchange="importQuestionsFile(event)" />
           </label>
         </div>
-
         <div id="t-q-list" class="q-list"></div>
-
-        <h4 style="margin:12px 0 4px">新增 / 修改題目</h4>
+        <h4 style="margin:10px 0 4px">新增 / 修改題目</h4>
         <input id="edit-q" placeholder="題目內容" />
         <div class="row">
           <input id="edit-a" placeholder="選項 A" style="flex:1" />
@@ -208,10 +177,7 @@
         </div>
         <div class="row">
           <select id="edit-ans" style="flex:1">
-            <option value="0">正解 A</option>
-            <option value="1">正解 B</option>
-            <option value="2">正解 C</option>
-            <option value="3">正解 D</option>
+            <option value="0">正解 A</option><option value="1">正解 B</option><option value="2">正解 C</option><option value="3">正解 D</option>
           </select>
           <input id="edit-reward" type="number" value="20" style="flex:1" />
           <button class="btn-green" onclick="saveEditedQuestion()">儲存題目</button>
@@ -220,25 +186,22 @@
     </div>
   </div>
 
-  <!-- ==================== 3. 投影大螢幕（棋盤、分數、題目、學生作答統計） ==================== -->
+  <!-- 投影大螢幕 -->
   <div id="view-board" class="wrap hidden">
     <div class="card">
       <div class="row" style="justify-content:space-between">
         <div>
           <span class="badge">🖥️ 投影大螢幕</span>
-          <h2 id="b-title" style="margin:6px 0 0">聖誕大富翁 · 當代中文 B1</h2>
+          <span id="b-sync" class="sync-pill sync-local">本機同步</span>
+          <h2 id="b-title" style="margin:6px 0 0">聖誕大富翁</h2>
         </div>
-        <div id="b-phase" class="badge" style="font-size:15px">等待開始</div>
+        <div class="dice-box" id="b-dice">🎲 —</div>
       </div>
-
-      <div id="b-question" style="margin-top:14px;padding:18px;border-radius:14px;background:#08161f;font-size:24px;font-weight:800;min-height:84px">
-        請老師同步出題…
-      </div>
+      <div id="b-question" style="margin-top:10px;padding:16px;border-radius:14px;background:#07141d;font-size:23px;font-weight:800"></div>
       <div id="b-options" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px"></div>
-
       <div id="b-board" class="board"></div>
       <div id="b-teams" class="teams-bar"></div>
-      <div id="b-answers" class="muted" style="margin-top:10px"></div>
+      <div id="b-roster" class="roster"></div>
     </div>
   </div>
 
@@ -258,38 +221,50 @@
 
     const params = new URLSearchParams(location.search);
     const ROLE = (params.get('role') || 'teacher').toLowerCase();
-    const ROOM = params.get('room') || 'XMAS-B1';
-    const STORAGE_KEY = 'XMAS_MONOPOLY_STATE_' + ROOM;
-    const Q_KEY = 'XMAS_MONOPOLY_QS_' + ROOM;
+    const ROOM = (params.get('room') || 'XMAS-B1').trim();
+    const STATE_KEY = 'XMAS_V2_STATE_' + ROOM;
+    const QS_KEY = 'XMAS_V2_QS_' + ROOM;
+    const CLOUD_KEY = 'XMAS_V2_CLOUD_URL';
+    const CLIENT_ID = sessionStorage.getItem('XMAS_CLIENT_ID') || ('C_' + Math.random().toString(36).slice(2, 9));
+    sessionStorage.setItem('XMAS_CLIENT_ID', CLIENT_ID);
 
     let channel = null;
-    try { channel = new BroadcastChannel('XMAS_CHANNEL_' + ROOM); } catch (e) {}
+    try { channel = new BroadcastChannel('XMAS_V2_CH_' + ROOM); } catch (e) {}
+
+    function getCloudUrl() {
+      return (params.get('fb') || localStorage.getItem(CLOUD_KEY) || '').trim().replace(/\/+$/, '');
+    }
+    function setCloudUrl(val) {
+      localStorage.setItem(CLOUD_KEY, (val || '').trim());
+      startCloudPolling();
+      pushAllToCloud();
+    }
 
     function loadQuestions() {
       try {
-        const saved = JSON.parse(localStorage.getItem(Q_KEY));
-        if (Array.isArray(saved) && saved.length) return saved;
+        const s = JSON.parse(localStorage.getItem(QS_KEY));
+        if (Array.isArray(s) && s.length) return s;
       } catch (e) {}
       return EMBEDDED_QUESTIONS.slice();
     }
 
     function defaultState(teamCount = 4) {
       return {
-        room: ROOM,
-        phase: 'LOBBY', // LOBBY | QUESTION | REVEAL
-        teamCount,
-        turnIndex: 0,
+        room: ROOM, phase: 'LOBBY', teamCount, turnIndex: 0,
+        diceMode: 'free', studentDiceLocked: false,
         teams: TEAM_DEFS.slice(0, teamCount).map(t => ({ ...t, pos: 0, score: 0 })),
-        currentQIndex: 0,
-        answers: {}, // teamId -> { optionIndex, name, correct }
-        lastDice: null,
-        lastMessage: '等待老師出題或擲骰'
+        players: {}, // clientId -> { name, teamId, updatedAt }
+        currentQIndex: 0, questionVisible: false,
+        answers: {}, // clientId -> { name, teamId, optionIndex, correct }
+        lastDice: null, lastRollBy: '',
+        lastMessage: '等待學生選隊或擲骰',
+        updatedAt: Date.now()
       };
     }
 
     function loadState() {
       try {
-        const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        const s = JSON.parse(localStorage.getItem(STATE_KEY));
         if (s && Array.isArray(s.teams)) return s;
       } catch (e) {}
       return defaultState(4);
@@ -298,54 +273,147 @@
     let questions = loadQuestions();
     let state = loadState();
     let editingIndex = -1;
-    let studentTeamId = sessionStorage.getItem('STU_TEAM_' + ROOM) || '';
-    let studentName = sessionStorage.getItem('STU_NAME_' + ROOM) || '';
+    let pollTimer = null;
 
-    function broadcastState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    function saveLocalState() {
+      state.updatedAt = Date.now();
+      localStorage.setItem(STATE_KEY, JSON.stringify(state));
       if (channel) channel.postMessage({ type: 'STATE', state });
-      renderAll();
     }
 
-    function broadcastQuestions() {
-      localStorage.setItem(Q_KEY, JSON.stringify(questions));
+    function saveLocalQuestions() {
+      localStorage.setItem(QS_KEY, JSON.stringify(questions));
       if (channel) channel.postMessage({ type: 'QUESTIONS', questions });
+    }
+
+    async function pushStateToCloud() {
+      const base = getCloudUrl();
+      if (!base) return;
+      try {
+        await fetch(`${base}/rooms/${encodeURIComponent(ROOM)}/state.json`, {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state)
+        });
+      } catch (e) {}
+    }
+
+    async function pushQuestionsToCloud() {
+      const base = getCloudUrl();
+      if (!base) return;
+      try {
+        await fetch(`${base}/rooms/${encodeURIComponent(ROOM)}/questions.json`, {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(questions)
+        });
+      } catch (e) {}
+    }
+
+    function pushAllToCloud() { pushStateToCloud(); pushQuestionsToCloud(); }
+
+    function syncState(shouldPushCloud = true) {
+      saveLocalState();
+      renderAll();
+      if (shouldPushCloud) pushStateToCloud();
+    }
+
+    function syncQuestions(shouldPushCloud = true) {
+      saveLocalQuestions();
       renderQuestionList();
+      if (shouldPushCloud) pushQuestionsToCloud();
+    }
+
+    async function pullFromCloud() {
+      const base = getCloudUrl();
+      if (!base) return;
+      try {
+        const [sr, qr] = await Promise.all([
+          fetch(`${base}/rooms/${encodeURIComponent(ROOM)}/state.json?t=${Date.now()}`),
+          fetch(`${base}/rooms/${encodeURIComponent(ROOM)}/questions.json?t=${Date.now()}`)
+        ]);
+        if (sr.ok) {
+          const remoteState = await sr.json();
+          if (remoteState && Array.isArray(remoteState.teams) && (remoteState.updatedAt || 0) > (state.updatedAt || 0)) {
+            state = remoteState;
+            localStorage.setItem(STATE_KEY, JSON.stringify(state));
+            renderAll();
+          }
+        }
+        if (qr.ok) {
+          const remoteQ = await qr.json();
+          if (Array.isArray(remoteQ) && remoteQ.length) {
+            questions = remoteQ;
+            localStorage.setItem(QS_KEY, JSON.stringify(questions));
+            renderQuestionList();
+          }
+        }
+      } catch (e) {}
+    }
+
+    function startCloudPolling() {
+      if (pollTimer) clearInterval(pollTimer);
+      const isCloud = Boolean(getCloudUrl());
+      document.querySelectorAll('.sync-pill').forEach(el => {
+        el.textContent = isCloud ? '雲端即時同步' : '本機/同分頁同步';
+        el.className = 'sync-pill ' + (isCloud ? 'sync-live' : 'sync-local');
+      });
+      if (isCloud) {
+        pullFromCloud();
+        pollTimer = setInterval(pullFromCloud, 1200);
+      }
     }
 
     if (channel) {
       channel.onmessage = (ev) => {
-        if (ev.data?.type === 'STATE') { state = ev.data.state; renderAll(); }
-        if (ev.data?.type === 'QUESTIONS') { questions = ev.data.questions; renderQuestionList(); }
+        if (ev.data?.type === 'STATE' && ev.data.state) {
+          if ((ev.data.state.updatedAt || 0) >= (state.updatedAt || 0)) {
+            state = ev.data.state;
+            localStorage.setItem(STATE_KEY, JSON.stringify(state));
+            renderAll();
+          }
+        }
+        if (ev.data?.type === 'QUESTIONS' && Array.isArray(ev.data.questions)) {
+          questions = ev.data.questions;
+          localStorage.setItem(QS_KEY, JSON.stringify(questions));
+          renderQuestionList();
+        }
       };
     }
     window.addEventListener('storage', (ev) => {
-      if (ev.key === STORAGE_KEY && ev.newValue) { state = JSON.parse(ev.newValue); renderAll(); }
-      if (ev.key === Q_KEY && ev.newValue) { questions = JSON.parse(ev.newValue); renderQuestionList(); }
+      if (ev.key === STATE_KEY && ev.newValue) { state = JSON.parse(ev.newValue); renderAll(); }
+      if (ev.key === QS_KEY && ev.newValue) { questions = JSON.parse(ev.newValue); renderQuestionList(); }
     });
 
-    // 路由隔離：學生端只顯示學生殼層
-    function initRoleView() {
+    function getStudentUrl() {
+      const fb = getCloudUrl();
+      const fbParam = fb ? `&fb=${encodeURIComponent(fb)}` : '';
+      return `${location.origin}${location.pathname}?role=student&room=${encodeURIComponent(ROOM)}${fbParam}`;
+    }
+    function copyStudentLink() {
+      navigator.clipboard?.writeText(getStudentUrl());
+      alert('已複製學生端網址');
+    }
+
+    function initView() {
       if (ROLE === 'student') {
         document.getElementById('view-student').classList.remove('hidden');
-        initStudentLobby();
+        document.getElementById('stu-room-title').textContent = '聖誕大富翁 · ' + ROOM;
+        const me = state.players?.[CLIENT_ID];
+        if (me) document.getElementById('stu-name').value = me.name || '';
+        renderStudentTeams();
       } else if (ROLE === 'board' || ROLE === 'host') {
         document.getElementById('view-board').classList.remove('hidden');
       } else {
         document.getElementById('view-teacher').classList.remove('hidden');
         document.getElementById('t-room').value = ROOM;
-        document.getElementById('t-base-url').value = location.origin + location.pathname;
+        document.getElementById('t-cloud-url').value = getCloudUrl();
+        document.getElementById('t-student-url').textContent = getStudentUrl();
         initLessonFilter();
         renderQuestionList();
-        renderQR();
       }
+      startCloudPolling();
       renderAll();
     }
 
-    // ---------- 學生端邏輯 ----------
-    function initStudentLobby() {
-      document.getElementById('stu-room-title').textContent = '聖誕大富翁 · ' + ROOM;
-      if (studentName) document.getElementById('stu-name').value = studentName;
+    // 學生端
+    function renderStudentTeams() {
       const box = document.getElementById('stu-team-buttons');
       box.innerHTML = '';
       state.teams.forEach(t => {
@@ -353,162 +421,111 @@
         btn.className = 'team-btn';
         btn.style.background = t.color;
         btn.textContent = t.name;
-        btn.onclick = () => selectStudentTeam(t.id, t.name);
+        btn.onclick = () => joinTeam(t.id);
         box.appendChild(btn);
       });
-      if (studentTeamId) {
-        document.getElementById('stu-lobby').classList.add('hidden');
-        document.getElementById('stu-game').classList.remove('hidden');
-      }
     }
-
-    function selectStudentTeam(teamId, teamName) {
-      const nameVal = (document.getElementById('stu-name').value || '').trim() || '同學';
-      studentTeamId = teamId;
-      studentName = nameVal;
-      sessionStorage.setItem('STU_TEAM_' + ROOM, teamId);
-      sessionStorage.setItem('STU_NAME_' + ROOM, nameVal);
-      document.getElementById('stu-lobby').classList.add('hidden');
-      document.getElementById('stu-game').classList.remove('hidden');
-      renderStudent();
+    function joinTeam(teamId) {
+      const name = (document.getElementById('stu-name').value || '').trim() || '同學';
+      state.players = state.players || {};
+      state.players[CLIENT_ID] = { name, teamId, updatedAt: Date.now() };
+      const t = state.teams.find(x => x.id === teamId);
+      state.lastMessage = `${name} 加入 ${t ? t.name : teamId}`;
+      syncState(true);
     }
-
+    function studentSwitchTeam() {
+      if (state.players) delete state.players[CLIENT_ID];
+      syncState(true);
+    }
     function studentRollDice() {
-      if (!studentTeamId) return;
+      const me = state.players?.[CLIENT_ID];
+      if (!me) return alert('請先選隊伍');
+      if (state.studentDiceLocked) return alert('老師已鎖定學生擲骰');
       const activeTeam = state.teams[state.turnIndex];
-      if (!activeTeam || activeTeam.id !== studentTeamId) {
-        document.getElementById('stu-dice-msg').textContent = '目前還沒輪到你的隊伍喔！';
-        return;
+      if (state.diceMode === 'turn' && activeTeam?.id !== me.teamId) {
+        return alert('目前為輪流擲骰模式，請等 ' + (activeTeam?.name || '其他隊'));
       }
+      const targetTeam = state.teams.find(t => t.id === me.teamId) || activeTeam;
       const dice = Math.floor(Math.random() * 6) + 1;
-      activeTeam.pos = (activeTeam.pos + dice) % TILES.length;
+      targetTeam.pos = (targetTeam.pos + dice) % TILES.length;
       state.lastDice = dice;
+      state.lastRollBy = `${me.name}（${targetTeam.name.split(' ')[0]}）`;
+      state.questionVisible = true;
       state.phase = 'QUESTION';
       state.answers = {};
       state.currentQIndex = (state.currentQIndex + 1) % questions.length;
-      state.lastMessage = `${activeTeam.name} 擲出 ${dice} 點，停在「${TILES[activeTeam.pos]}」`;
-      broadcastState();
+      state.lastMessage = `${state.lastRollBy} 擲出 ${dice} 點 → 停在「${TILES[targetTeam.pos]}」`;
+      syncState(true);
     }
-
     function studentSubmitAnswer(optIdx) {
+      const me = state.players?.[CLIENT_ID];
       const q = questions[state.currentQIndex];
-      if (!q || !studentTeamId || state.phase !== 'QUESTION') return;
-      const isCorrect = optIdx === q.correctIndex;
-      state.answers[studentTeamId] = { optionIndex: optIdx, name: studentName, correct: isCorrect };
-      broadcastState();
+      if (!me || !q || !state.questionVisible) return;
+      state.answers[CLIENT_ID] = {
+        name: me.name, teamId: me.teamId, optionIndex: optIdx, correct: optIdx === q.correctIndex
+      };
+      syncState(true);
     }
 
-    function renderStudent() {
-      if (ROLE !== 'student') return;
-      const team = state.teams.find(t => t.id === studentTeamId);
-      if (!team) return;
-      document.getElementById('stu-my-team').textContent = team.name;
-      document.getElementById('stu-my-name').textContent = studentName;
-
-      const activeTeam = state.teams[state.turnIndex];
-      const isMyTurn = activeTeam && activeTeam.id === studentTeamId;
-      document.getElementById('stu-roll-btn').disabled = !isMyTurn || state.phase === 'QUESTION';
-      document.getElementById('stu-dice-msg').textContent = isMyTurn
-        ? '輪到你們隊了！請按擲骰子'
-        : `目前輪到：${activeTeam ? activeTeam.name : ''}`;
-
-      const qArea = document.getElementById('stu-question-area');
-      const q = questions[state.currentQIndex];
-      if (state.phase === 'QUESTION' && q) {
-        qArea.classList.remove('hidden');
-        document.getElementById('stu-q-text').textContent = q.question;
-        const optsBox = document.getElementById('stu-opts');
-        optsBox.innerHTML = '';
-        const myAns = state.answers[studentTeamId];
-        q.options.forEach((opt, i) => {
-          const btn = document.createElement('button');
-          btn.className = 'opt-' + (i % 4);
-          btn.textContent = `${String.fromCharCode(65 + i)}. ${opt}`;
-          btn.disabled = Boolean(myAns);
-          btn.onclick = () => studentSubmitAnswer(i);
-          optsBox.appendChild(btn);
-        });
-        document.getElementById('stu-feedback').textContent = myAns
-          ? '✅ 已送出作答，請看大螢幕等待公布！'
-          : '請選擇答案';
-      } else if (state.phase === 'REVEAL' && q) {
-        qArea.classList.add('hidden');
-        const ansLetter = String.fromCharCode(65 + q.correctIndex);
-        const myAns = state.answers[studentTeamId];
-        document.getElementById('stu-feedback').textContent = myAns
-          ? (myAns.correct ? `🎉 答對了！正解 ${ansLetter}` : `❌ 差一點！正解 ${ansLetter}`)
-          : `正解為 ${ansLetter}`;
-      } else {
-        qArea.classList.add('hidden');
-        document.getElementById('stu-feedback').textContent = state.lastMessage || '等待遊戲進行中…';
-      }
-    }
-
-    // ---------- 老師端邏輯 ----------
+    // 老師端
     function openBoardWindow() {
-      const url = `${location.origin}${location.pathname}?role=board&room=${encodeURIComponent(ROOM)}`;
-      window.open(url, '_blank');
+      const fb = getCloudUrl();
+      const fbParam = fb ? `&fb=${encodeURIComponent(fb)}` : '';
+      window.open(`${location.origin}${location.pathname}?role=board&room=${encodeURIComponent(ROOM)}${fbParam}`, '_blank');
     }
-
-    function changeRoom(newRoom) {
-      const clean = (newRoom || 'XMAS-B1').trim();
-      location.href = `${location.origin}${location.pathname}?role=teacher&room=${encodeURIComponent(clean)}`;
+    function changeRoom(r) {
+      location.href = `${location.origin}${location.pathname}?role=teacher&room=${encodeURIComponent((r || 'XMAS-B1').trim())}`;
     }
-
-    function setTeamCount(count) {
-      state = defaultState(count);
-      broadcastState();
-    }
-
-    function resetGame() {
-      state = defaultState(state.teamCount);
-      broadcastState();
-    }
-
-    function teacherRollAndAsk() {
-      const activeTeam = state.teams[state.turnIndex];
-      if (!activeTeam) return;
+    function setTeamCount(n) { state = defaultState(n); syncState(true); }
+    function setDiceMode(m) { state.diceMode = m; syncState(true); }
+    function toggleStudentDiceLock() { state.studentDiceLocked = !state.studentDiceLocked; syncState(true); }
+    function resetGame() { state = defaultState(state.teamCount); syncState(true); }
+    function teacherRollCurrent() {
+      const t = state.teams[state.turnIndex]; if (!t) return;
       const dice = Math.floor(Math.random() * 6) + 1;
-      activeTeam.pos = (activeTeam.pos + dice) % TILES.length;
-      state.lastDice = dice;
-      state.phase = 'QUESTION';
-      state.answers = {};
-      state.lastMessage = `${activeTeam.name} 擲出 ${dice} 點，停在「${TILES[activeTeam.pos]}」`;
-      broadcastState();
+      t.pos = (t.pos + dice) % TILES.length;
+      state.lastDice = dice; state.lastRollBy = '老師代擲';
+      state.questionVisible = true; state.phase = 'QUESTION'; state.answers = {};
+      state.lastMessage = `${t.name} 擲出 ${dice} 點 → 「${TILES[t.pos]}」`;
+      syncState(true);
     }
-
-    function pushNextQuestion() {
-      state.currentQIndex = (state.currentQIndex + 1) % questions.length;
-      state.phase = 'QUESTION';
-      state.answers = {};
-      broadcastState();
+    function pushQuestionNow() {
+      state.questionVisible = true; state.phase = 'QUESTION'; state.answers = {};
+      state.lastMessage = `老師同步出題：第 ${state.currentQIndex + 1} 題`;
+      syncState(true);
     }
-
     function revealAnswer() {
-      const q = questions[state.currentQIndex];
-      if (!q) return;
-      Object.entries(state.answers).forEach(([teamId, ans]) => {
-        const team = state.teams.find(t => t.id === teamId);
-        if (team && ans.correct) team.score += (q.reward || 20);
+      const q = questions[state.currentQIndex]; if (!q) return;
+      const rewardedTeams = new Set();
+      Object.values(state.answers || {}).forEach(ans => {
+        if (ans.correct && !rewardedTeams.has(ans.teamId)) {
+          const tm = state.teams.find(x => x.id === ans.teamId);
+          if (tm) { tm.score += (q.reward || 20); rewardedTeams.add(ans.teamId); }
+        }
       });
       state.phase = 'REVEAL';
-      broadcastState();
+      state.lastMessage = `公布正解 ${String.fromCharCode(65 + q.correctIndex)}`;
+      syncState(true);
     }
-
+    function adjustScore(delta) {
+      const t = state.teams[state.turnIndex]; if (!t) return;
+      t.score += delta;
+      state.lastMessage = `${t.name} 分數 ${delta > 0 ? '+' : ''}${delta}`;
+      syncState(true);
+    }
     function nextTurn() {
       state.turnIndex = (state.turnIndex + 1) % state.teams.length;
-      state.phase = 'LOBBY';
-      state.answers = {};
-      broadcastState();
+      state.questionVisible = false; state.phase = 'LOBBY'; state.answers = {};
+      state.lastMessage = `輪到 ${state.teams[state.turnIndex].name}`;
+      syncState(true);
     }
 
+    // 題庫管理
     function initLessonFilter() {
       const sel = document.getElementById('t-lesson-filter');
       const lessons = [...new Set(questions.map(q => q.lesson).filter(Boolean))].sort();
-      sel.innerHTML = '<option value="ALL">全部課次（L01–L13）</option>' +
-        lessons.map(l => `<option value="${l}">${l}</option>`).join('');
+      sel.innerHTML = '<option value="ALL">全部課次</option>' + lessons.map(l => `<option value="${l}">${l}</option>`).join('');
     }
-
     function renderQuestionList() {
       if (ROLE !== 'teacher') return;
       const filter = document.getElementById('t-lesson-filter').value;
@@ -517,187 +534,161 @@
       list.innerHTML = '';
       questions.forEach((q, idx) => {
         if (filter !== 'ALL' && q.lesson !== filter) return;
-        const row = document.createElement('div');
-        row.className = 'q-item';
+        const row = document.createElement('div'); row.className = 'q-item';
         row.innerHTML = `<span><strong>#${idx + 1}</strong> ${q.question}</span>`;
-        const btns = document.createElement('div');
-        btns.style.display = 'flex';
-        btns.style.gap = '6px';
-        const bEdit = document.createElement('button');
-        bEdit.className = 'btn-sec'; bEdit.style.padding = '5px 10px'; bEdit.textContent = '改';
-        bEdit.onclick = () => loadEditor(idx);
-        const bUse = document.createElement('button');
-        bUse.className = 'btn-gold'; bUse.style.padding = '5px 10px'; bUse.textContent = '出';
-        bUse.onclick = () => { state.currentQIndex = idx; state.phase = 'QUESTION'; state.answers = {}; broadcastState(); };
-        btns.append(bEdit, bUse);
-        row.appendChild(btns);
-        list.appendChild(row);
+        const btns = document.createElement('div'); btns.style.display = 'flex'; btns.style.gap = '5px';
+        const bE = document.createElement('button'); bE.className = 'btn-sec'; bE.style.padding = '4px 8px'; bE.textContent = '改';
+        bE.onclick = () => {
+          editingIndex = idx;
+          document.getElementById('edit-q').value = q.question || '';
+          document.getElementById('edit-a').value = q.options?.[0] || '';
+          document.getElementById('edit-b').value = q.options?.[1] || '';
+          document.getElementById('edit-c').value = q.options?.[2] || '';
+          document.getElementById('edit-d').value = q.options?.[3] || '';
+          document.getElementById('edit-ans').value = String(q.correctIndex ?? 0);
+          document.getElementById('edit-reward').value = String(q.reward ?? 20);
+        };
+        const bP = document.createElement('button'); bP.className = 'btn-green'; bP.style.padding = '4px 8px'; bP.textContent = '出';
+        bP.onclick = () => { state.currentQIndex = idx; state.questionVisible = true; state.phase = 'QUESTION'; state.answers = {}; syncState(true); };
+        btns.append(bE, bP); row.appendChild(btns); list.appendChild(row);
       });
     }
-
-    function loadEditor(idx) {
-      editingIndex = idx;
-      const q = questions[idx];
-      document.getElementById('edit-q').value = q.question || '';
-      document.getElementById('edit-a').value = q.options?.[0] || '';
-      document.getElementById('edit-b').value = q.options?.[1] || '';
-      document.getElementById('edit-c').value = q.options?.[2] || '';
-      document.getElementById('edit-d').value = q.options?.[3] || '';
-      document.getElementById('edit-ans').value = String(q.correctIndex ?? 0);
-      document.getElementById('edit-reward').value = String(q.reward ?? 20);
-    }
-
     function saveEditedQuestion() {
       const qText = document.getElementById('edit-q').value.trim();
-      const opts = [
-        document.getElementById('edit-a').value.trim(),
-        document.getElementById('edit-b').value.trim(),
-        document.getElementById('edit-c').value.trim(),
-        document.getElementById('edit-d').value.trim()
-      ].filter(Boolean);
-      if (!qText || opts.length < 2) return alert('請填寫題目與至少兩個選項');
+      const opts = [0,1,2,3].map(i => document.getElementById('edit-' + ['a','b','c','d'][i]).value.trim()).filter(Boolean);
+      if (!qText || opts.length < 2) return alert('請填寫題目與選項');
       const item = {
         id: editingIndex >= 0 ? questions[editingIndex].id : questions.length + 1,
         lesson: editingIndex >= 0 ? questions[editingIndex].lesson : '自訂',
         type: editingIndex >= 0 ? questions[editingIndex].type : '自訂',
-        question: qText,
-        options: opts,
+        question: qText, options: opts,
         correctIndex: Number(document.getElementById('edit-ans').value),
         reward: Number(document.getElementById('edit-reward').value) || 20
       };
-      if (editingIndex >= 0) questions[editingIndex] = item;
-      else questions.unshift(item);
+      if (editingIndex >= 0) questions[editingIndex] = item; else questions.unshift(item);
       editingIndex = -1;
-      broadcastQuestions();
-      alert('已更新題庫');
+      syncQuestions(true);
+      alert('已更新並同步題庫');
     }
-
     function exportQuestions() {
       const blob = new Blob([JSON.stringify({ questions }, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `dangdai-b1-questions-${ROOM}.json`;
-      a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `questions-${ROOM}.json`; a.click();
     }
-
     function importQuestionsFile(ev) {
-      const file = ev.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
+      const f = ev.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
         try {
-          const parsed = JSON.parse(reader.result);
-          const arr = Array.isArray(parsed) ? parsed : parsed.questions;
+          const p = JSON.parse(r.result);
+          const arr = Array.isArray(p) ? p : p.questions;
           if (!Array.isArray(arr) || !arr.length) throw new Error();
-          questions = arr;
-          broadcastQuestions();
-          alert(`已匯入 ${questions.length} 題`);
-        } catch (e) {
-          alert('JSON 格式不正確');
-        }
+          questions = arr; syncQuestions(true); alert(`已匯入 ${questions.length} 題`);
+        } catch (e) { alert('JSON 格式錯誤'); }
       };
-      reader.readAsText(file, 'utf-8');
+      r.readAsText(f, 'utf-8');
     }
 
-    // 簡易純前端 QR 矩陣繪製（無外部依賴，離線也能顯示連結碼）
-    function renderQR() {
-      const base = (document.getElementById('t-base-url').value || (location.origin + location.pathname)).trim();
-      const studentUrl = `${base}?role=student&room=${encodeURIComponent(ROOM)}`;
-      document.getElementById('student-link-text').textContent = studentUrl;
-      const canvas = document.getElementById('qr-canvas');
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      // 畫定位方塊 + 網址雜湊矩陣作為視覺提示，並附可複製連結
-      const size = 21, cell = 6;
-      const drawFinder = (gx, gy) => {
-        ctx.fillStyle = '#000';
-        ctx.fillRect(gx * cell, gy * cell, 7 * cell, 7 * cell);
-        ctx.fillStyle = '#fff';
-        ctx.fillRect((gx + 1) * cell, (gy + 1) * cell, 5 * cell, 5 * cell);
-        ctx.fillStyle = '#000';
-        ctx.fillRect((gx + 2) * cell, (gy + 2) * cell, 3 * cell, 3 * cell);
-      };
-      drawFinder(0, 0); drawFinder(size - 7, 0); drawFinder(0, size - 7);
-      let hash = 2166136261;
-      for (let i = 0; i < studentUrl.length; i++) {
-        hash ^= studentUrl.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-      ctx.fillStyle = '#000';
-      for (let y = 0; y < size; y++) {
-        for (let x = 0; x < size; x++) {
-          const inFinder = (x < 8 && y < 8) || (x >= size - 8 && y < 8) || (x < 8 && y >= size - 8);
-          if (inFinder) continue;
-          const bit = ((hash >>> ((x * 7 + y * 13) % 24)) ^ (x * y + iSeed(x, y))) & 1;
-          if (bit) ctx.fillRect(x * cell, y * cell, cell, cell);
-        }
-      }
+    // 渲染
+    function rosterHtml() {
+      const players = Object.entries(state.players || {});
+      if (!players.length) return '目前尚無學生加入隊伍';
+      return '<strong>線上學生與隊伍：</strong>' + players.map(([cid, p]) => {
+        const tm = state.teams.find(t => t.id === p.teamId);
+        const ans = state.answers?.[cid];
+        const tag = ans ? (ans.correct ? '✅' : '📝') : '';
+        return `${p.name}（${tm ? tm.name.split(' ')[0] : p.teamId}${tag}）`;
+      }).join('、');
     }
-    function iSeed(x, y) { return (x * 31 + y * 17) & 7; }
-
-    // ---------- 大螢幕與共用渲染 ----------
-    function renderTeamsBox(containerId) {
-      const el = document.getElementById(containerId);
-      if (!el) return;
-      el.innerHTML = state.teams.map((t, idx) => `
-        <div class="team-box ${idx === state.turnIndex ? 'turn' : ''}" style="border-left-color:${t.color}">
+    function renderTeams(elId) {
+      const el = document.getElementById(elId); if (!el) return;
+      el.innerHTML = state.teams.map((t, idx) => {
+        const count = Object.values(state.players || {}).filter(p => p.teamId === t.id).length;
+        return `<div class="team-box ${idx === state.turnIndex ? 'turn' : ''}" style="border-left-color:${t.color}">
           <div style="font-weight:800">${t.name} ${idx === state.turnIndex ? '🎲' : ''}</div>
-          <div class="muted">格位：${t.pos + 1}. ${TILES[t.pos]}</div>
+          <div class="muted">${t.pos + 1}. ${TILES[t.pos]} · ${count} 人</div>
           <div style="font-size:18px;font-weight:800;color:var(--gold)">${t.score} ⭐</div>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
     }
 
     function renderAll() {
+      const q = questions[state.currentQIndex];
       if (ROLE === 'student') {
-        renderStudent();
+        renderStudentTeams();
+        const me = state.players?.[CLIENT_ID];
+        document.getElementById('stu-lobby').classList.toggle('hidden', Boolean(me));
+        document.getElementById('stu-game').classList.toggle('hidden', !me);
+        if (!me) return;
+        const tm = state.teams.find(t => t.id === me.teamId);
+        document.getElementById('stu-my-team').textContent = tm ? tm.name : me.teamId;
+        document.getElementById('stu-my-name').textContent = me.name;
+        document.getElementById('stu-dice-face').textContent = state.lastDice ? `🎲 ${state.lastDice} 點` : '🎲 —';
+        const activeTeam = state.teams[state.turnIndex];
+        const canRoll = !state.studentDiceLocked && (state.diceMode === 'free' || activeTeam?.id === me.teamId);
+        document.getElementById('stu-roll-btn').disabled = !canRoll;
+        document.getElementById('stu-turn-hint').textContent = state.studentDiceLocked
+          ? '老師已鎖定擲骰'
+          : (state.diceMode === 'free' ? '自由擲骰模式：可直接擲骰' : `目前輪到：${activeTeam?.name || ''}`);
+
+        const qArea = document.getElementById('stu-question-area');
+        if (state.questionVisible && q) {
+          qArea.classList.remove('hidden');
+          document.getElementById('stu-q-text').textContent = q.question;
+          const optsEl = document.getElementById('stu-opts');
+          optsEl.innerHTML = '';
+          const myAns = state.answers?.[CLIENT_ID];
+          q.options.forEach((opt, i) => {
+            const b = document.createElement('button');
+            b.className = 'opt-' + (i % 4);
+            b.textContent = `${String.fromCharCode(65 + i)}. ${opt}`;
+            b.disabled = Boolean(myAns) || state.phase === 'REVEAL';
+            b.onclick = () => studentSubmitAnswer(i);
+            optsEl.appendChild(b);
+          });
+          if (state.phase === 'REVEAL') {
+            const ansL = String.fromCharCode(65 + q.correctIndex);
+            document.getElementById('stu-feedback').textContent = myAns
+              ? (myAns.correct ? `🎉 答對了！正解 ${ansL}` : `❌ 差一點！正解 ${ansL}`)
+              : `已公布正解 ${ansL}`;
+          } else {
+            document.getElementById('stu-feedback').textContent = myAns ? '✅ 已送出作答，等待老師公布' : '請選擇答案';
+          }
+        } else {
+          qArea.classList.add('hidden');
+          document.getElementById('stu-feedback').textContent = state.lastMessage || '等待老師出題';
+        }
         return;
       }
-      const q = questions[state.currentQIndex];
+
       if (ROLE === 'teacher') {
+        document.getElementById('t-dice-mode').value = state.diceMode || 'free';
         document.getElementById('t-current-q').innerHTML = q
-          ? `<div><strong>目前題目（${state.phase}）：</strong>${q.question}</div><div class="muted">正解：${String.fromCharCode(65 + q.correctIndex)} · 獎勵：${q.reward || 20} ⭐</div>`
+          ? `<div><strong>第 ${state.currentQIndex + 1} 題（${state.phase} / ${state.questionVisible ? '已跳出給學生' : '未跳出'}）：</strong>${q.question}</div>
+             <div class="muted">正解：${String.fromCharCode(65 + q.correctIndex)} · 骰子鎖定：${state.studentDiceLocked ? '是' : '否'} · ${state.lastMessage}</div>`
           : '尚無題目';
-        renderTeamsBox('t-teams');
+        renderTeams('t-teams');
+        document.getElementById('t-roster').innerHTML = rosterHtml();
       }
+
       if (ROLE === 'board' || ROLE === 'host') {
-        document.getElementById('b-title').textContent = `聖誕大富翁 · 房間 ${ROOM}`;
-        document.getElementById('b-phase').textContent = state.lastMessage || state.phase;
-        document.getElementById('b-question').textContent = (state.phase === 'QUESTION' || state.phase === 'REVEAL') && q
-          ? q.question
-          : `輪到 ${state.teams[state.turnIndex]?.name || ''} 擲骰子！`;
-        const optsEl = document.getElementById('b-options');
-        if ((state.phase === 'QUESTION' || state.phase === 'REVEAL') && q) {
-          optsEl.innerHTML = q.options.map((o, i) => {
-            const isAns = state.phase === 'REVEAL' && i === q.correctIndex;
-            return `<div class="card" style="background:${isAns ? '#065f46' : '#132c3a'};font-size:19px;font-weight:700">
-              ${String.fromCharCode(65 + i)}. ${o} ${isAns ? '✅' : ''}
-            </div>`;
-          }).join('');
-        } else {
-          optsEl.innerHTML = '';
-        }
+        document.getElementById('b-title').textContent = `聖誕大富翁 · ${ROOM}（${state.lastMessage}）`;
+        document.getElementById('b-dice').textContent = state.lastDice ? `🎲 ${state.lastDice}` : '🎲 —';
+        const showQ = state.questionVisible && q;
+        document.getElementById('b-question').textContent = showQ ? q.question : `目前輪到 ${state.teams[state.turnIndex]?.name || ''}`;
+        document.getElementById('b-options').innerHTML = showQ ? q.options.map((o, i) => {
+          const right = state.phase === 'REVEAL' && i === q.correctIndex;
+          return `<div class="card" style="background:${right ? '#065f46' : '#122a38'};font-size:19px;font-weight:700">${String.fromCharCode(65 + i)}. ${o} ${right ? '✅' : ''}</div>`;
+        }).join('') : '';
         document.getElementById('b-board').innerHTML = TILES.map((t, i) => {
           const here = state.teams.filter(tm => tm.pos === i).map(tm => tm.name.split(' ')[0]);
-          const active = here.length > 0;
-          return `<div class="tile ${active ? 'active' : ''}">
-            <div class="tile-name">${i + 1}. ${t}</div>
-            <div style="font-size:11px;color:#fde68a">${here.join('、')}</div>
-          </div>`;
+          return `<div class="tile ${here.length ? 'active' : ''}"><div style="font-weight:800;font-size:13px">${i + 1}. ${t}</div><div style="font-size:11px;color:#fde68a">${here.join('、')}</div></div>`;
         }).join('');
-        renderTeamsBox('b-teams');
-        const ansEntries = Object.entries(state.answers);
-        document.getElementById('b-answers').textContent = ansEntries.length
-          ? '已作答：' + ansEntries.map(([tid, a]) => {
-              const tm = state.teams.find(x => x.id === tid);
-              return `${tm ? tm.name.split(' ')[0] : tid}(${a.name})`;
-            }).join('、')
-          : '';
+        renderTeams('b-teams');
+        document.getElementById('b-roster').innerHTML = rosterHtml();
       }
     }
 
-    initRoleView();
+    initView();
   </script>
 </body>
 </html>
