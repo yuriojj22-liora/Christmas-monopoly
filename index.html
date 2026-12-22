@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>暖心聖誕糖霜大富翁 · 4組搶答同步版</title>
+  <title>暖心聖誕糖霜大富翁 · v5 手機螢幕同步動畫版</title>
   <style>
     :root {
       --bg-dark: #0e2421;
@@ -71,8 +71,10 @@
       border-radius: 16px; padding: 8px 6px; text-align: center; color: #1f2937; font-weight: 800;
       display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px;
       border: 2px solid rgba(255,255,255,0.65); box-shadow: 0 5px 0 rgba(0,0,0,0.18);
+      transition: transform .18s ease, box-shadow .18s ease;
     }
-    .frosting-tile.active { outline: 4px solid var(--gold); transform: translateY(-2px); z-index: 2; }
+    .frosting-tile.active { outline: 4px solid var(--gold); transform: translateY(-3px) scale(1.03); z-index: 2; }
+    .frosting-tile.stepping { outline: 4px solid #fff; transform: scale(1.08); box-shadow: 0 0 18px rgba(251,191,36,0.9); z-index: 3; }
     .tile-icon { font-size: 20px; line-height: 1.1; }
     .tile-title { font-size: 12px; line-height: 1.15; }
     .tile-sub { font-size: 10px; opacity: 0.85; }
@@ -86,7 +88,18 @@
     }
     .dice-card {
       background: var(--cream); color: #1f2937; border-radius: 18px;
-      padding: 12px 22px; font-size: 26px; font-weight: 900; box-shadow: 0 8px 0 #cbd5e1; cursor: pointer;
+      padding: 12px 24px; font-size: 28px; font-weight: 900; box-shadow: 0 8px 0 #cbd5e1; cursor: pointer;
+      transition: transform .12s ease;
+    }
+    .dice-card.rolling {
+      animation: diceSpin .16s linear infinite;
+      background: #fef08a;
+      box-shadow: 0 0 24px rgba(251,191,36,0.95), 0 8px 0 #eab308;
+    }
+    @keyframes diceSpin {
+      0% { transform: rotate(-10deg) scale(1.06); }
+      50% { transform: rotate(10deg) scale(1.12); }
+      100% { transform: rotate(-8deg) scale(1.05); }
     }
     .score-card { border-radius: 14px; padding: 12px 14px; background: rgba(255,255,255,0.08); border-left: 6px solid var(--gold); margin-bottom: 10px; }
     .score-card.turn { outline: 2px solid var(--gold); background: rgba(251,191,36,0.16); }
@@ -115,7 +128,7 @@
         <span id="stu-sync" class="sync-pill sync-local">本機同步</span>
       </div>
       <h2 id="stu-room-title" style="margin:8px 0 2px">暖心聖誕糖霜大富翁</h2>
-      <div class="muted">輸入名字並選擇 4 組之一，分組與分數會即時投影到大螢幕</div>
+      <div class="muted">輸入名字並選擇 4 組之一，擲骰與搶答會即時投影到大螢幕</div>
       <div id="stu-lobby">
         <input id="stu-name" placeholder="輸入姓名或座號（例：05 小明）" />
         <div id="stu-team-buttons" class="team-pick"></div>
@@ -237,7 +250,7 @@
   </div>
 
   <script>
-    const EMBEDDED_QUESTIONS = [{"id": 1, "lesson": "L01", "type": "生詞", "question": "【L01 生詞】「你」的意思最接近哪一項？", "options": ["(V) to come", "(Vst) to be", "(N) you", "(N) Miss, Ms."], "correctIndex": 2, "reward": 20}, {"id": 2, "lesson": "L01", "type": "生詞", "question": "【L01 生詞】「來」的意思最接近哪一項？", "options": ["(Vst) to be", "(V) to come", "(N) Miss, Ms.", "(N) you"], "correctIndex": 1, "reward": 20}, {"id": 3, "lesson": "L01", "type": "語法", "question": "【L01 語法】請填入最適合的詞語：「王先生＿＿＿喝咖啡？」", "options": ["是不是", "有沒有", "要不要", "能不能"], "correctIndex": 2, "reward": 25}, {"id": 4, "lesson": "L01", "type": "語法", "question": "【L01 語法】請填入最適合的詞語：「這＿＿＿烏龍茶？」", "options": ["要不要", "是不是", "可不可以", "會不會"], "correctIndex": 1, "reward": 25}, {"id": 5, "lesson": "L01", "type": "語法", "question": "【L01 語法】請填入最適合的詞語：「你＿＿＿日本人？」", "options": ["要不要", "會不會", "是不是", "可不可以"], "correctIndex": 2, "reward": 25}, {"id": 6, "lesson": "L02", "type": "生詞", "question": "【L02 生詞】「的」的意思最接近哪一項？", "options": ["(V) to come", "(Vst) to be", "(N) you", "(Ptc ) modif"], "correctIndex": 3, "reward": 20}, {"id": 7, "lesson": "L02", "type": "生詞", "question": "【L02 生詞】「家人」的意思最接近哪一項？", "options": ["(Vst) to be", "(N) family (m mbers)", "(V) to come", "(N) you"], "correctIndex": 1, "reward": 20}, {"id": 8, "lesson": "L02", "type": "生詞", "question": "【L02 生詞】哪一個詞語符合「(N) home,」？", "options": ["家", "好不好", "舊", "怎麼"], "correctIndex": 0, "reward": 20}, {"id": 9, "lesson": "L02", "type": "生詞", "question": "【L02 生詞】哪一個詞語符合「(Vs) pretty」？", "options": ["後面", "也", "可以", "漂亮"], "correctIndex": 3, "reward": 20}, {"id": 10, "lesson": "L02", "type": "生詞", "question": "【L02 生詞】哪一個詞語符合「(N) house」？", "options": ["什麼", "太太", "這", "房子"], "correctIndex": 3, "reward": 20}, {"id": 11, "lesson": "L03", "type": "生詞", "question": "【L03 生詞】「週末」的意思最接近哪一項？", "options": ["(Vst) to be", "(N) you", "(V) to come", "(N) week"], "correctIndex": 3, "reward": 20}, {"id": 12, "lesson": "L03", "type": "生詞", "question": "【L03 生詞】「音樂」的意思最接近哪一項？", "options": ["(N) you", "(N) music", "(V) to come", "(Vst) to be"], "correctIndex": 1, "reward": 20}, {"id": 13, "lesson": "L03", "type": "生詞", "question": "【L03 生詞】哪一個詞語符合「i) to exer」？", "options": ["跟", "運動", "店", "我就是"], "correctIndex": 1, "reward": 20}, {"id": 14, "lesson": "L03", "type": "生詞", "question": "【L03 生詞】哪一個詞語符合「y (ball gam」？", "options": ["很", "多", "那", "打"], "correctIndex": 3, "reward": 20}, {"id": 15, "lesson": "L03", "type": "生詞", "question": "【L03 生詞】哪一個詞語符合「(N) tennis」？", "options": ["有名", "房東", "網球", "西瓜"], "correctIndex": 2, "reward": 20}, {"id": 16, "lesson": "L04", "type": "生詞", "question": "【L04 生詞】「一共」的意思最接近哪一項？", "options": ["(N) you", "(Vst) to be", "(V) to come", "(Adv) altoge"], "correctIndex": 3, "reward": 20}, {"id": 17, "lesson": "L04", "type": "生詞", "question": "【L04 生詞】「多少」的意思最接近哪一項？", "options": ["(V) to come", "(N) you", "(N) how m ch, how many", "(Vst) to be"], "correctIndex": 2, "reward": 20}, {"id": 18, "lesson": "L04", "type": "生詞", "question": "【L04 生詞】哪一個詞語符合「(N) money」？", "options": ["好玩", "慢", "特別", "錢"], "correctIndex": 3, "reward": 20}, {"id": 19, "lesson": "L04", "type": "生詞", "question": "【L04 生詞】哪一個詞語符合「(N) stor , boss」？", "options": ["您", "好吃", "坐", "老闆"], "correctIndex": 3, "reward": 20}, {"id": 20, "lesson": "L04", "type": "生詞", "question": "【L04 生詞】哪一個詞語符合「(V) to buy」？", "options": ["麵", "寫", "買", "回來"], "correctIndex": 2, "reward": 20}, {"id": 21, "lesson": "L05", "type": "生詞", "question": "【L05 生詞】「牛肉」的意思最接近哪一項？", "options": ["(V) to come", "(N) beef", "(Vst) to be", "(N) you"], "correctIndex": 1, "reward": 20}, {"id": 22, "lesson": "L05", "type": "生詞", "question": "【L05 生詞】「麵」的意思最接近哪一項？", "options": ["(Vst) to be", "(V) to come", "(N) noodl", "(N) you"], "correctIndex": 2, "reward": 20}, {"id": 23, "lesson": "L05", "type": "生詞", "question": "【L05 生詞】哪一個詞語符合「(Adv) rea」？", "options": ["車票", "微波", "再見", "真"], "correctIndex": 3, "reward": 20}, {"id": 24, "lesson": "L05", "type": "生詞", "question": "【L05 生詞】哪一個詞語符合「(Vs) delicious」？", "options": ["西瓜", "好吃", "樓下", "了"], "correctIndex": 1, "reward": 20}, {"id": 25, "lesson": "L05", "type": "生詞", "question": "【L05 生詞】哪一個詞語符合「(V) say」？", "options": ["樓下", "說", "累", "住"], "correctIndex": 1, "reward": 20}, {"id": 26, "lesson": "L06", "type": "生詞", "question": "【L06 生詞】「他們」的意思最接近哪一項？", "options": ["(N) they (us", "(V) to come", "(N) you", "(Vst) to be"], "correctIndex": 0, "reward": 20}, {"id": 27, "lesson": "L06", "type": "生詞", "question": "【L06 生詞】「學校」的意思最接近哪一項？", "options": ["(V) to come", "(N) you", "(N) school", "(Vst) to be"], "correctIndex": 2, "reward": 20}, {"id": 28, "lesson": "L06", "type": "生詞", "question": "【L06 生詞】哪一個詞語符合「(Vst) to be l」？", "options": ["張", "網球", "小籠包", "在"], "correctIndex": 3, "reward": 20}, {"id": 29, "lesson": "L06", "type": "生詞", "question": "【L06 生詞】哪一個詞語符合「ountain, in the m」？", "options": ["照片", "家", "出去", "山上"], "correctIndex": 3, "reward": 20}, {"id": 30, "lesson": "L06", "type": "生詞", "question": "【L06 生詞】哪一個詞語符合「(N) where」？", "options": ["就", "回去", "哪裡", "百"], "correctIndex": 2, "reward": 20}, {"id": 31, "lesson": "L07", "type": "生詞", "question": "【L07 生詞】「點」的意思最接近哪一項？", "options": ["(N) you", "(M) o'clock", "(Vst) to be", "(V) to come"], "correctIndex": 1, "reward": 20}, {"id": 32, "lesson": "L07", "type": "生詞", "question": "【L07 生詞】「唱歌」的意思最接近哪一項？", "options": ["sep) to sing", "(Vst) to be", "(V) to come", "(N) you"], "correctIndex": 0, "reward": 20}, {"id": 33, "lesson": "L07", "type": "語法", "question": "【L07 語法】請填入最適合的詞語：「你下午＿＿＿來學校打籃球？」", "options": ["是不是", "要不要", "有沒有", "能不能"], "correctIndex": 1, "reward": 25}, {"id": 34, "lesson": "L07", "type": "生詞", "question": "【L07 生詞】哪一個詞語符合「(M) minute」？", "options": ["生日", "最", "一定", "分"], "correctIndex": 3, "reward": 20}, {"id": 35, "lesson": "L07", "type": "生詞", "question": "【L07 生詞】哪一個詞語符合「sep) meet」？", "options": ["電影", "見面", "那裡", "好"], "correctIndex": 1, "reward": 20}, {"id": 36, "lesson": "L08", "type": "生詞", "question": "【L08 生詞】「坐」的意思最接近哪一項？", "options": ["(N) you", "(V) to come", "(Vst) to be", ", to trav"], "correctIndex": 3, "reward": 20}, {"id": 37, "lesson": "L08", "type": "生詞", "question": "【L08 生詞】「火車」的意思最接近哪一項？", "options": ["(Vst) to be", "(N) train", "(N) you", "(V) to come"], "correctIndex": 1, "reward": 20}, {"id": 38, "lesson": "L08", "type": "生詞", "question": "【L08 生詞】哪一個詞語符合「(Prep) with」？", "options": ["來", "熱水器", "錢", "跟"], "correctIndex": 3, "reward": 20}, {"id": 39, "lesson": "L08", "type": "生詞", "question": "【L08 生詞】哪一個詞語符合「(V) to have fun」？", "options": ["玩", "給", "快樂", "茶館"], "correctIndex": 0, "reward": 20}, {"id": 40, "lesson": "L09", "type": "生詞", "question": "【L09 生詞】「回國」的意思最接近哪一項？", "options": ["(N) you", "(V) to come", "(Vst) to be", "sep) to return to on"], "correctIndex": 3, "reward": 20}, {"id": 41, "lesson": "L09", "type": "生詞", "question": "【L09 生詞】「打算」的意思最接近哪一項？", "options": ["aux) to pl", "(Vst) to be", "(N) you", "(V) to come"], "correctIndex": 0, "reward": 20}, {"id": 42, "lesson": "L09", "type": "生詞", "question": "【L09 生詞】哪一個詞語符合「(N) film」？", "options": ["玩", "好像", "中午", "影片"], "correctIndex": 3, "reward": 20}, {"id": 43, "lesson": "L09", "type": "生詞", "question": "【L09 生詞】哪一個詞語符合「i) to travel」？", "options": ["生意", "好", "房間", "旅行"], "correctIndex": 3, "reward": 20}, {"id": 44, "lesson": "L10", "type": "生詞", "question": "【L10 生詞】「水果」的意思最接近哪一項？", "options": ["(N) fruit", "(Vst) to be", "(N) you", "(V) to come"], "correctIndex": 0, "reward": 20}, {"id": 45, "lesson": "L10", "type": "生詞", "question": "【L10 生詞】「黃色」的意思最接近哪一項？", "options": ["(N) you", "(N) yel", "(V) to come", "(Vst) to be"], "correctIndex": 1, "reward": 20}, {"id": 46, "lesson": "L10", "type": "生詞", "question": "【L10 生詞】哪一個詞語符合「(N) mango」？", "options": ["芒果", "比", "租", "圖書館"], "correctIndex": 0, "reward": 20}, {"id": 47, "lesson": "L10", "type": "生詞", "question": "【L10 生詞】哪一個詞語符合「(V) to give」？", "options": ["給", "坐", "問題", "一點"], "correctIndex": 0, "reward": 20}, {"id": 48, "lesson": "L11", "type": "生詞", "question": "【L11 生詞】「租」的意思最接近哪一項？", "options": ["(V) to rent", "(V) to come", "(Vst) to be", "(N) you"], "correctIndex": 0, "reward": 20}, {"id": 49, "lesson": "L11", "type": "生詞", "question": "【L11 生詞】「房東」的意思最接近哪一項？", "options": ["(N) landl", "(V) to come", "(N) you", "(Vst) to be"], "correctIndex": 0, "reward": 20}, {"id": 50, "lesson": "L11", "type": "生詞", "question": "【L11 生詞】哪一個詞語符合「(N) liv」？", "options": ["客廳", "還是", "記得", "姐姐"], "correctIndex": 0, "reward": 20}, {"id": 51, "lesson": "L11", "type": "生詞", "question": "【L11 生詞】哪一個詞語符合「(N) kit」？", "options": ["廚房", "湯", "參觀", "再見"], "correctIndex": 0, "reward": 20}, {"id": 52, "lesson": "L12", "type": "生詞", "question": "【L12 生詞】「年」的意思最接近哪一項？", "options": ["(V) to come", "(M) measure", "(Vst) to be", "(N) you"], "correctIndex": 1, "reward": 20}, {"id": 53, "lesson": "L12", "type": "生詞", "question": "【L12 生詞】「久」的意思最接近哪一項？", "options": ["(Vs) long ( ime)", "(N) you", "(Vst) to be", "(V) to come"], "correctIndex": 0, "reward": 20}, {"id": 54, "lesson": "L12", "type": "生詞", "question": "【L12 生詞】哪一個詞語符合「(N) time」？", "options": ["時間", "現在", "想", "心想事成"], "correctIndex": 0, "reward": 20}, {"id": 55, "lesson": "L12", "type": "生詞", "question": "【L12 生詞】哪一個詞語符合「(Adv) first」？", "options": ["什麼", "先", "張", "山"], "correctIndex": 1, "reward": 20}, {"id": 56, "lesson": "L13", "type": "生詞", "question": "【L13 生詞】「生日」的意思最接近哪一項？", "options": ["(V) to come", "(N) you", "(Vst) to be", "(N) bir"], "correctIndex": 3, "reward": 20}, {"id": 57, "lesson": "L13", "type": "生詞", "question": "【L13 生詞】「快樂」的意思最接近哪一項？", "options": ["(Vst) to be", "(N) you", "(Vs) happy", "(V) to come"], "correctIndex": 2, "reward": 20}, {"id": 58, "lesson": "L13", "type": "語法", "question": "【L13 語法】請填入最適合的詞語：「我還沒決定＿＿＿去旅行？」", "options": ["能不能", "有沒有", "要不要", "是不是"], "correctIndex": 2, "reward": 25}, {"id": 59, "lesson": "L13", "type": "語法", "question": "【L13 語法】請填入最適合的詞語：「＿＿＿你是不是在家等我？」", "options": ["是不是", "要不要", "可不可以", "會不會"], "correctIndex": 0, "reward": 25}, {"id": 60, "lesson": "L13", "type": "語法", "question": "【L13 語法】請填入最適合的詞語：「那家餐廳＿＿＿很有名？」", "options": ["會不會", "是不是", "可不可以", "要不要"], "correctIndex": 1, "reward": 25}];
+    const EMBEDDED_QUESTIONS = [{"id": 1, "lesson": "L01", "type": "生詞", "question": "【L01 生詞】「你」的意思最接近哪一項？", "options": ["(V) to come", "(Vst) to be", "(N) you", "(N) Miss, Ms."], "correctIndex": 2, "reward": 20}];
     const TEAM_DEFS = [
       { id: 'G1', name: '第 1 組 · 紅鼻子馴鹿', color: '#e11d48' },
       { id: 'G2', name: '第 2 組 · 薑餅人小隊', color: '#d97706' },
@@ -272,16 +285,20 @@
       [6,7],[6,6],[6,5],[6,4],[6,3],[6,2],[6,1],
       [5,1],[3,1]
     ];
+    const DICE_FACES = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+
     const params = new URLSearchParams(location.search);
     const ROLE = (params.get('role') || 'board').toLowerCase();
     const ROOM = (params.get('room') || 'XMAS-4G').trim();
-    const STATE_KEY = 'XMAS_V4_STATE_' + ROOM;
-    const QS_KEY = 'XMAS_V4_QS_' + ROOM;
-    const CLOUD_KEY = 'XMAS_V4_CLOUD_URL';
-    const CLIENT_ID = sessionStorage.getItem('XMAS_V4_CID') || ('C_' + Math.random().toString(36).slice(2, 9));
-    sessionStorage.setItem('XMAS_V4_CID', CLIENT_ID);
+    const STATE_KEY = 'XMAS_V5_STATE_' + ROOM;
+    const QS_KEY = 'XMAS_V5_QS_' + ROOM;
+    const CLOUD_KEY = 'XMAS_V5_CLOUD_URL';
+    const CLIENT_ID = sessionStorage.getItem('XMAS_V5_CID') || ('C_' + Math.random().toString(36).slice(2, 9));
+    sessionStorage.setItem('XMAS_V5_CID', CLIENT_ID);
+
     let channel = null;
-    try { channel = new BroadcastChannel('XMAS_V4_CH_' + ROOM); } catch (e) {}
+    try { channel = new BroadcastChannel('XMAS_V5_CH_' + ROOM); } catch (e) {}
+
     function getCloudUrl() { return (params.get('fb') || localStorage.getItem(CLOUD_KEY) || '').trim().replace(/\/+$/, ''); }
     function setCloudUrl(v) { localStorage.setItem(CLOUD_KEY, (v || '').trim()); startCloudPolling(); pushAllToCloud(); renderQR(); }
     function loadQuestions() { try { const s = JSON.parse(localStorage.getItem(QS_KEY)); if (Array.isArray(s) && s.length) return s; } catch (e) {} return EMBEDDED_QUESTIONS.slice(); }
@@ -291,11 +308,17 @@
         turnIndex: 0, phase: 'LOBBY', questionVisible: false, currentQIndex: 0,
         teams: TEAM_DEFS.map(t => ({ ...t, pos: 0, score: 0 })),
         players: {}, answers: {}, buzzOrder: [],
-        lastDice: null, lastMessage: '學生掃碼分組後，全班皆可參與搶答拿分！', updatedAt: Date.now()
+        lastDice: null, diceRollId: 0, rollingTeamId: null, prevPos: 0,
+        lastMessage: '學生掃碼分組後，全班皆可參與搶答拿分！', updatedAt: Date.now()
       };
     }
     function loadState() { try { const s = JSON.parse(localStorage.getItem(STATE_KEY)); if (s && Array.isArray(s.teams) && s.teams.length === 4) return s; } catch (e) {} return defaultState(); }
+
     let questions = loadQuestions(), state = loadState(), editingIndex = -1, pollTimer = null;
+    let lastPlayedRollId = state.diceRollId || 0;
+    let animTimer = null;
+    let isAnimating = false;
+
     function saveLocalState() { state.updatedAt = Date.now(); localStorage.setItem(STATE_KEY, JSON.stringify(state)); if (channel) channel.postMessage({ type: 'STATE', state }); }
     function saveLocalQuestions() { localStorage.setItem(QS_KEY, JSON.stringify(questions)); if (channel) channel.postMessage({ type: 'QUESTIONS', questions }); }
     async function pushStateToCloud() { const base = getCloudUrl(); if (!base) return; try { await fetch(`${base}/rooms/${encodeURIComponent(ROOM)}/state.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state) }); } catch (e) {} }
@@ -303,6 +326,7 @@
     function pushAllToCloud() { pushStateToCloud(); pushQuestionsToCloud(); }
     function syncState(push = true) { saveLocalState(); renderAll(); if (push) pushStateToCloud(); }
     function syncQuestions(push = true) { saveLocalQuestions(); renderQuestionList(); if (push) pushQuestionsToCloud(); }
+
     async function pullFromCloud() {
       const base = getCloudUrl(); if (!base) return;
       try {
@@ -310,30 +334,44 @@
           fetch(`${base}/rooms/${encodeURIComponent(ROOM)}/state.json?t=${Date.now()}`),
           fetch(`${base}/rooms/${encodeURIComponent(ROOM)}/questions.json?t=${Date.now()}`)
         ]);
-        if (sr.ok) { const rs = await sr.json(); if (rs && Array.isArray(rs.teams) && (rs.updatedAt || 0) > (state.updatedAt || 0)) { state = rs; localStorage.setItem(STATE_KEY, JSON.stringify(state)); renderAll(); } }
-        if (qr.ok) { const rq = await qr.json(); if (Array.isArray(rq) && rq.length) { questions = rq; localStorage.setItem(QS_KEY, JSON.stringify(questions)); renderQuestionList(); } }
+        if (sr.ok) {
+          const rs = await sr.json();
+          if (rs && Array.isArray(rs.teams) && (rs.updatedAt || 0) > (state.updatedAt || 0)) {
+            state = rs; localStorage.setItem(STATE_KEY, JSON.stringify(state)); renderAll();
+          }
+        }
+        if (qr.ok) {
+          const rq = await qr.json();
+          if (Array.isArray(rq) && rq.length) { questions = rq; localStorage.setItem(QS_KEY, JSON.stringify(questions)); renderQuestionList(); }
+        }
       } catch (e) {}
     }
     function startCloudPolling() {
       if (pollTimer) clearInterval(pollTimer);
       const live = Boolean(getCloudUrl());
       document.querySelectorAll('.sync-pill').forEach(el => { el.textContent = live ? '雲端即時同步' : '本機/同分頁同步'; el.className = 'sync-pill ' + (live ? 'sync-live' : 'sync-local'); });
-      if (live) { pullFromCloud(); pollTimer = setInterval(pullFromCloud, 1200); }
+      if (live) { pullFromCloud(); pollTimer = setInterval(pullFromCloud, 800); }
     }
     if (channel) {
       channel.onmessage = (ev) => {
-        if (ev.data?.type === 'STATE' && ev.data.state && (ev.data.state.updatedAt || 0) >= (state.updatedAt || 0)) { state = ev.data.state; localStorage.setItem(STATE_KEY, JSON.stringify(state)); renderAll(); }
-        if (ev.data?.type === 'QUESTIONS' && Array.isArray(ev.data.questions)) { questions = ev.data.questions; localStorage.setItem(QS_KEY, JSON.stringify(questions)); renderQuestionList(); }
+        if (ev.data?.type === 'STATE' && ev.data.state && (ev.data.state.updatedAt || 0) >= (state.updatedAt || 0)) {
+          state = ev.data.state; localStorage.setItem(STATE_KEY, JSON.stringify(state)); renderAll();
+        }
+        if (ev.data?.type === 'QUESTIONS' && Array.isArray(ev.data.questions)) {
+          questions = ev.data.questions; localStorage.setItem(QS_KEY, JSON.stringify(questions)); renderQuestionList();
+        }
       };
     }
     window.addEventListener('storage', (ev) => {
       if (ev.key === STATE_KEY && ev.newValue) { state = JSON.parse(ev.newValue); renderAll(); }
       if (ev.key === QS_KEY && ev.newValue) { questions = JSON.parse(ev.newValue); renderQuestionList(); }
     });
+
     function getStudentUrl() { const fb = getCloudUrl(); const fbParam = fb ? `&fb=${encodeURIComponent(fb)}` : ''; return `${location.origin}${location.pathname}?role=student&room=${encodeURIComponent(ROOM)}${fbParam}`; }
     function copyStudentLink() { navigator.clipboard?.writeText(getStudentUrl()); alert('已複製學生端網址'); }
     function openBoardWindow() { const fb = getCloudUrl(); const fbParam = fb ? `&fb=${encodeURIComponent(fb)}` : ''; window.open(`${location.origin}${location.pathname}?role=board&room=${encodeURIComponent(ROOM)}${fbParam}`, '_blank'); }
     function openAdminWindow() { const fb = getCloudUrl(); const fbParam = fb ? `&fb=${encodeURIComponent(fb)}` : ''; window.open(`${location.origin}${location.pathname}?role=admin&room=${encodeURIComponent(ROOM)}${fbParam}`, '_blank'); }
+
     function drawQrToCanvas(canvas, text) {
       if (!canvas) return;
       const ctx = canvas.getContext('2d'), size = 25, cell = Math.floor(canvas.width / size);
@@ -353,6 +391,7 @@
       const bRoom = document.getElementById('b-room-label'); if (bRoom) bRoom.textContent = '房間：' + ROOM;
       drawQrToCanvas(document.getElementById('a-qr'), url); drawQrToCanvas(document.getElementById('b-qr'), url);
     }
+
     function initView() {
       if (ROLE === 'student') {
         document.getElementById('view-student').classList.remove('hidden');
@@ -369,6 +408,7 @@
       } else { document.getElementById('view-board').classList.remove('hidden'); }
       startCloudPolling(); renderAll();
     }
+
     function renderStudentTeams() {
       const box = document.getElementById('stu-team-buttons'); box.innerHTML = '';
       state.teams.forEach(t => { const btn = document.createElement('button'); btn.className = 'team-btn'; btn.style.background = t.color; btn.textContent = t.name; btn.onclick = () => joinTeam(t.id); box.appendChild(btn); });
@@ -379,12 +419,26 @@
       const tm = state.teams.find(x => x.id === teamId); state.lastMessage = `${name} 加入 ${tm ? tm.name : teamId}`; syncState(true);
     }
     function studentSwitchTeam() { if (state.players) delete state.players[CLIENT_ID]; syncState(true); }
+
     function rollForTeam(team, actorLabel) {
-      const dice = Math.floor(Math.random() * 6) + 1; team.pos = (team.pos + dice) % TILES.length;
-      const tile = TILES[team.pos]; if (tile.delta) team.score = Math.max(0, team.score + tile.delta);
-      state.lastDice = dice; state.questionVisible = true; state.phase = 'QUESTION';
-      state.answers = {}; state.buzzOrder = []; state.currentQIndex = (state.currentQIndex + 1) % questions.length;
-      state.lastMessage = `${actorLabel} 擲出 ${dice} 點 → ${tile.name}（全班搶答！）`; syncState(true);
+      if (isAnimating) return;
+      const dice = Math.floor(Math.random() * 6) + 1;
+      const startPos = team.pos;
+      const endPos = (team.pos + dice) % TILES.length;
+      const tile = TILES[endPos];
+      if (tile.delta) team.score = Math.max(0, team.score + tile.delta);
+      team.pos = endPos;
+      state.prevPos = startPos;
+      state.lastDice = dice;
+      state.rollingTeamId = team.id;
+      state.diceRollId = Date.now() + Math.floor(Math.random() * 1000);
+      state.questionVisible = true;
+      state.phase = 'QUESTION';
+      state.answers = {};
+      state.buzzOrder = [];
+      state.currentQIndex = (state.currentQIndex + 1) % questions.length;
+      state.lastMessage = `${actorLabel} 擲出 ${dice} 點 → ${tile.name}（全班搶答！）`;
+      syncState(true);
     }
     function studentRollDice() { const me = state.players?.[CLIENT_ID]; if (!me) return alert('請先選組'); const tm = state.teams.find(t => t.id === me.teamId) || state.teams[state.turnIndex]; rollForTeam(tm, `${me.name}（${tm.name}）`); }
     function studentSubmitAnswer(optIdx) {
@@ -395,7 +449,7 @@
     }
     function changeRoom(r) { location.href = `${location.origin}${location.pathname}?role=admin&room=${encodeURIComponent((r || 'XMAS-4G').trim())}`; }
     function setRoundConfig() { state.maxRounds = Math.max(1, Number(document.getElementById('a-max-rounds').value) || 12); state.targetScore = Math.max(10, Number(document.getElementById('a-target-score').value) || 100); syncState(true); }
-    function resetGame() { state = defaultState(); syncState(true); }
+    function resetGame() { state = defaultState(); lastPlayedRollId = 0; syncState(true); }
     function adminRollCurrent() { const tm = state.teams[state.turnIndex]; if (tm) rollForTeam(tm, tm.name); }
     function pushQuestionNow() { state.questionVisible = true; state.phase = 'QUESTION'; state.answers = {}; state.buzzOrder = []; state.lastMessage = `後台同步出題：第 ${state.currentQIndex + 1} 題（全班搶答）`; syncState(true); }
     function revealAndScoreAll() {
@@ -443,20 +497,57 @@
       const players = Object.entries(state.players || {}); if (!players.length) return '尚未有學生掃碼分組';
       return '<strong>已分組學生：</strong>' + players.map(([cid, p]) => { const tm = state.teams.find(t => t.id === p.teamId); const ans = state.answers?.[cid]; const tag = ans ? (ans.correct ? '✅' : '📝') : ''; return `${p.name}（${tm ? tm.name.split('·')[0].trim() : p.teamId}${tag}）`; }).join('、');
     }
+
+    function playDiceAndMoveAnimation(finalDice, teamId, startPos, endPos) {
+      if (animTimer) clearInterval(animTimer);
+      isAnimating = true;
+      const diceEl = document.getElementById(ROLE === 'student' ? 'stu-dice-face' : 'b-dice-face');
+      let ticks = 0;
+      const maxTicks = 10;
+      if (diceEl) diceEl.classList.add('rolling');
+
+      animTimer = setInterval(() => {
+        ticks += 1;
+        const faceIdx = Math.floor(Math.random() * 6);
+        if (diceEl) diceEl.textContent = `${DICE_FACES[faceIdx]} 擲骰中...`;
+
+        if (ROLE !== 'student' && ROLE !== 'admin') {
+          const stepPos = (startPos + ticks) % TILES.length;
+          document.querySelectorAll('.frosting-tile').forEach(el => el.classList.remove('stepping'));
+          const stepTile = document.getElementById('tile-' + stepPos);
+          if (stepTile) stepTile.classList.add('stepping');
+        }
+
+        if (ticks >= maxTicks) {
+          clearInterval(animTimer);
+          isAnimating = false;
+          if (diceEl) {
+            diceEl.classList.remove('rolling');
+            diceEl.textContent = `${DICE_FACES[(finalDice - 1) % 6]} ${finalDice} 點`;
+          }
+          document.querySelectorAll('.frosting-tile').forEach(el => el.classList.remove('stepping'));
+          const landTile = document.getElementById('tile-' + endPos);
+          if (landTile) landTile.classList.add('active');
+        }
+      }, 85);
+    }
+
     function renderBoardGrid() {
       const grid = document.getElementById('b-grid'); if (!grid) return;
       const activeTeam = state.teams[state.turnIndex], q = questions[state.currentQIndex];
       const tilesHtml = TILES.map((tile, idx) => {
         const [r, c] = PERIMETER_COORDS[idx], here = state.teams.filter(tm => tm.pos === idx), isActive = activeTeam && activeTeam.pos === idx;
         const dots = here.map(tm => `<span class="token-dot" style="background:${tm.color}">${tm.id}</span>`).join('');
-        return `<div class="frosting-tile ${isActive ? 'active' : ''}" style="grid-row:${r};grid-column:${c};background:${tile.color}"><div class="tile-icon">${tile.icon}</div><div class="tile-title">${tile.name}</div><div class="tile-sub">${tile.sub}</div><div class="tile-tokens">${dots}</div></div>`;
+        return `<div id="tile-${idx}" class="frosting-tile ${isActive ? 'active' : ''}" style="grid-row:${r};grid-column:${c};background:${tile.color}"><div class="tile-icon">${tile.icon}</div><div class="tile-title">${tile.name}</div><div class="tile-sub">${tile.sub}</div><div class="tile-tokens">${dots}</div></div>`;
       }).join('');
       const qBox = (state.questionVisible && q) ? `<div style="width:100%;background:rgba(0,0,0,0.38);border:1px solid rgba(251,191,36,0.5);border-radius:14px;padding:12px"><div style="font-size:17px;font-weight:800">${q.question}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;font-size:13px">${q.options.map((o, i) => `<div style="padding:6px 8px;border-radius:8px;background:${state.phase === 'REVEAL' && i === q.correctIndex ? '#065f46' : 'rgba(255,255,255,0.1)'}">${String.fromCharCode(65+i)}. ${o} ${state.phase === 'REVEAL' && i === q.correctIndex ? '✅' : ''}</div>`).join('')}</div></div>` : `<div class="muted">${state.lastMessage}</div>`;
       const buzzText = (state.buzzOrder && state.buzzOrder.length) ? '搶答順序：' + state.buzzOrder.map(id => state.teams.find(t=>t.id===id)?.name.split('·')[0].trim()).join(' → ') : '全班 4 組皆可作答搶分';
-      grid.innerHTML = tilesHtml + `<div class="frosting-center"><div class="row" style="width:100%;justify-content:space-between"><span class="badge">🎄 暖心聖誕糖霜棋盤</span><span class="muted">第 ${state.round}/${state.maxRounds} 回合 · 目標 ${state.targetScore} ★</span></div><div><div style="font-size:22px;font-weight:900;color:var(--gold)">👑 ${activeTeam ? activeTeam.name : ''}</div><div class="muted" style="margin-top:4px">${buzzText}</div></div><div class="dice-card" onclick="adminRollCurrent()">🎲 ${state.lastDice ? state.lastDice : '點我擲骰'}</div>${qBox}</div>`;
+      const diceLabel = state.lastDice ? `${DICE_FACES[(state.lastDice - 1) % 6]} ${state.lastDice} 點` : '點我擲骰';
+      grid.innerHTML = tilesHtml + `<div class="frosting-center"><div class="row" style="width:100%;justify-content:space-between"><span class="badge">🎄 暖心聖誕糖霜棋盤</span><span class="muted">第 ${state.round}/${state.maxRounds} 回合 · 目標 ${state.targetScore} ★</span></div><div><div style="font-size:22px;font-weight:900;color:var(--gold)">👑 ${activeTeam ? activeTeam.name : ''}</div><div class="muted" style="margin-top:4px">${buzzText}</div></div><div id="b-dice-face" class="dice-card" onclick="adminRollCurrent()">🎲 ${diceLabel}</div>${qBox}</div>`;
       document.getElementById('b-scores').innerHTML = state.teams.map((t, i) => { const cnt = Object.values(state.players || {}).filter(p => p.teamId === t.id).length; return `<div class="score-card ${i === state.turnIndex ? 'turn' : ''}" style="border-left-color:${t.color}"><div class="row" style="justify-content:space-between"><strong>${t.name}</strong><span class="muted">${cnt} 人</span></div><div class="score-val">${t.score} ★</div><div class="muted">${TILES[t.pos].name}</div></div>`; }).join('');
       document.getElementById('b-roster').innerHTML = rosterHtml(); renderQR();
     }
+
     function renderAll() {
       const q = questions[state.currentQIndex];
       if (ROLE === 'student') {
@@ -465,7 +556,7 @@
         if (!me) return;
         const tm = state.teams.find(t => t.id === me.teamId);
         document.getElementById('stu-my-team').textContent = tm ? tm.name : me.teamId; document.getElementById('stu-my-name').textContent = me.name;
-        document.getElementById('stu-dice-face').textContent = state.lastDice ? `🎲 ${state.lastDice} 點（再擲）` : '🎲 點我擲骰';
+        document.getElementById('stu-dice-face').textContent = state.lastDice ? `${DICE_FACES[(state.lastDice - 1) % 6]} ${state.lastDice} 點（再擲）` : '🎲 點我擲骰';
         document.getElementById('stu-turn-hint').textContent = state.lastMessage;
         const qArea = document.getElementById('stu-question-area');
         if (state.questionVisible && q) {
@@ -475,13 +566,21 @@
           if (state.phase === 'REVEAL') { const ansL = String.fromCharCode(65 + q.correctIndex); document.getElementById('stu-feedback').textContent = myAns ? (myAns.correct ? `🎉 搶答成功！正解 ${ansL}` : `❌ 差一點！正解 ${ansL}`) : `已公布正解 ${ansL}`; }
           else { document.getElementById('stu-feedback').textContent = myAns ? '✅ 已送出作答，等待公布！' : '⚡ 全班搶答中，請點選答案！'; }
         } else { qArea.classList.add('hidden'); document.getElementById('stu-feedback').textContent = state.lastMessage; }
-        return;
-      }
-      if (ROLE === 'admin' || ROLE === 'teacher') {
+      } else if (ROLE === 'admin' || ROLE === 'teacher') {
         document.getElementById('a-current-q').innerHTML = q ? `<div><strong>第 ${state.currentQIndex + 1} 題（${state.phase}）：</strong>${q.question}</div><div class="muted">正解：${String.fromCharCode(65 + q.correctIndex)} · 基礎 ${q.reward || 20}★（首答組 +10★） · ${state.lastMessage}</div>` : '尚無題目';
         document.getElementById('a-teams-ctrl').innerHTML = state.teams.map((t, i) => { const cnt = Object.values(state.players || {}).filter(p => p.teamId === t.id).length; return `<div class="score-card ${i === state.turnIndex ? 'turn' : ''}" style="border-left-color:${t.color}"><div class="row" style="justify-content:space-between"><strong>${t.name}（${t.score} ★ · ${cnt}人）</strong><div class="row"><button class="btn-sec" style="padding:4px 8px" onclick="setTurnTeam(${i})">設回合</button><button class="btn-sec" style="padding:4px 8px" onclick="adjustTeamScore('${t.id}', -10)">-10</button><button class="btn-green" style="padding:4px 8px" onclick="adjustTeamScore('${t.id}', 10)">+10</button></div></div></div>`; }).join('');
         document.getElementById('a-roster').innerHTML = rosterHtml(); renderQR();
-      } else { renderBoardGrid(); }
+      } else {
+        renderBoardGrid();
+      }
+
+      if (state.diceRollId && state.diceRollId !== lastPlayedRollId && state.lastDice) {
+        lastPlayedRollId = state.diceRollId;
+        const movingTeam = state.teams.find(t => t.id === state.rollingTeamId) || state.teams[state.turnIndex];
+        const endPos = movingTeam ? movingTeam.pos : 0;
+        const startPos = typeof state.prevPos === 'number' ? state.prevPos : endPos;
+        playDiceAndMoveAnimation(state.lastDice, state.rollingTeamId, startPos, endPos);
+      }
     }
     initView();
   </script>
